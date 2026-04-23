@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Búsqueda conversacional potenciada por IA sobre la documentación de Compras de Mutua Madrileña.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Buscar información
+      - Buscar en documentos
+      - Encuentra información sobre
+  actions:
+    - kind: SearchAndSummarizeContent
+      id: searchAndSummarize_main
+      userMessage: =System.LastMessage.Text
+      moderationLevel: Medium
+      additionalInstructions: "Responde siempre en español. Basa tus respuestas exclusivamente en la documentación de Compras de Mutua Madrileña. Si no encuentras información relevante, indícalo claramente. Cita las fuentes documentales."
+      autoSend: true

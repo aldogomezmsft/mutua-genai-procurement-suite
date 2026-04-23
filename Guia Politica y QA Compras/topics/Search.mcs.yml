@@ -1,0 +1,28 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.Search
+  description: Busca y resume contenido de las fuentes de conocimiento del agente.
+
+kind: AdaptiveDialog
+modelDescription: Busca en las fuentes de conocimiento configuradas (SharePoint, documentos) y resume la información encontrada para responder al usuario.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: SearchAndSummarizeContent
+
+  actions:
+    - kind: SearchAndSummarizeContent
+      id: searchContent
+      userMessage: =System.LastMessage.Text
+      moderationLevel: Medium
+      numberOfResults: 5
+      sharePointSearchSiteUrl: "https://microsofteur.sharepoint.com/sites/MutuaCompras"
+
+      publicDataSource:
+        kind: DisabledDataSource
+
+      responseFormatInstructions: |
+        Responde siempre en español.
+        Cita la fuente documental de cada dato que proporciones.
+        Si no encuentras información relevante, indícalo claramente y sugiere al usuario que reformule la pregunta o contacte con licitaciones.ia@mutua.es.
+        Formatea la respuesta con viñetas y referencias claras.

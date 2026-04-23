@@ -1,0 +1,22 @@
+mcs.metadata:
+  componentName: Goodbye
+  description: Despedida del usuario.
+
+kind: AdaptiveDialog
+modelDescription: Gestiona la despedida del usuario y cierra la conversación de forma cordial.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: goodbyeTrigger
+    intent: Goodbye
+    actions:
+      - kind: SendActivity
+        id: goodbyeResponse
+        activity:
+          text:
+            - "¡Hasta luego! 📊 Recuerda guardar las evaluaciones en la plantilla Excel oficial. ¡Buena suerte con la selección!"
+            - "¡Adiós! Si necesitas revisar o completar alguna evaluación, aquí estaré. ¡Hasta pronto!"
+            - "¡Que vaya bien! No olvides validar los scores con el comité de evaluación. ¡Hasta la próxima!"
+      - kind: EndConversation
+        id: endAction

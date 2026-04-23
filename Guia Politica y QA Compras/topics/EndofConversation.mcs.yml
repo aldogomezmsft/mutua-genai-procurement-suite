@@ -1,0 +1,51 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.EndofConversation
+  description: Finaliza la conversación con una encuesta de satisfacción.
+
+kind: AdaptiveDialog
+modelDescription: Maneja el fin de la conversación con una encuesta de satisfacción en español.
+
+beginDialog:
+  kind: OnEndOfConversation
+  id: main
+
+  actions:
+    - kind: Question
+      id: askSatisfaction
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.SatisfactionRating
+      prompt: "¿Cómo valorarías la ayuda que te he proporcionado?"
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - displayName: "😊 Muy satisfecho/a"
+              values:
+                - Muy satisfecho
+                - Excelente
+            - displayName: "🙂 Satisfecho/a"
+              values:
+                - Satisfecho
+                - Bien
+            - displayName: "😐 Neutral"
+              values:
+                - Neutral
+                - Regular
+            - displayName: "😕 Insatisfecho/a"
+              values:
+                - Insatisfecho
+                - Mal
+            - displayName: "😞 Muy insatisfecho/a"
+              values:
+                - Muy insatisfecho
+                - Muy mal
+
+    - kind: SendActivity
+      id: sendThankYou
+      activity:
+        text: "¡Gracias por tu valoración! Si necesitas algo más sobre política de compras o gestión de Q&A, no dudes en volver. 👋"
+
+    - kind: EndConversation
+      id: endConversation

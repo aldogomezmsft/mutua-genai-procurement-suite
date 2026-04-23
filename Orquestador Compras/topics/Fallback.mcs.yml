@@ -1,0 +1,33 @@
+kind: AdaptiveDialog
+modelDescription: Respuesta cuando no se puede identificar la intención del usuario. Usa un contador para escalar tras múltiples intentos fallidos.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: ConditionGroup
+      id: conditionGroup_fallbackCounter
+      conditions:
+        - id: condition_lessThan3
+          condition: =Topic.FallbackCount < 3
+          actions:
+            - kind: SetVariable
+              id: setVariable_incrementCounter
+              variable: Topic.FallbackCount
+              value: =Topic.FallbackCount + 1
+            - kind: SendActivity
+              id: sendActivity_rephrase
+              activity:
+                text: "Lo siento, no he podido entender tu solicitud. ¿Podrías reformularla de otra manera?"
+              activityVariations:
+                - "No he logrado identificar lo que necesitas. ¿Podrías darme más detalles o decirlo de otra forma?"
+                - "Disculpa, no he entendido bien. Puedo ayudarte con: normativa de compras, crear pliegos, evaluar propuestas, informes de adjudicación o seguimiento del piloto. ¿Cuál necesitas?"
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_escalate
+          activity:
+            text: "Parece que estoy teniendo dificultades para entender tu solicitud. Voy a conectarte con el equipo de Dirección de Compras para que puedan asistirte directamente."
+        - kind: BeginDialog
+          id: beginDialog_escalate
+          dialog: cr278_orquestadorCompras.topic.Escalate

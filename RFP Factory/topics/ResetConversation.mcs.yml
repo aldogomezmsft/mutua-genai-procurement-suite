@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Reinicio de la conversación del agente RFP Factory.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ResetConversation
+  triggerQueries:
+    - reiniciar conversación
+    - empezar de cero
+    - borrar conversación
+    - reset
+    - limpiar chat
+  actions:
+    - kind: SendActivity
+      id: sendResetConfirmation
+      activity:
+        text: "He reiniciado la conversación. Toda la información anterior ha sido descartada. ¿En qué puedo ayudarte ahora?"
+    - kind: ResetConversation
+      id: resetConversation
+schemaName: cr278_rfpFactory

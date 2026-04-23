@@ -1,0 +1,54 @@
+kind: AdaptiveDialog
+modelDescription: Permite al usuario volver a empezar el proceso de creación del pliego.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: StartOver
+  triggerQueries:
+    - empezar de nuevo
+    - volver a empezar
+    - quiero empezar otra vez
+    - reiniciar
+    - comenzar de nuevo
+    - nueva licitación desde cero
+  actions:
+    - kind: Question
+      id: confirmStartOver
+      prompt: "¿Estás seguro de que quieres empezar de nuevo? Se perderá el progreso actual del pliego."
+      variable: Topic.ConfirmStartOver
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "Sí"
+            synonyms:
+              - sí
+              - si
+              - claro
+              - por supuesto
+              - adelante
+          - value: "No"
+            synonyms:
+              - no
+              - cancelar
+              - mejor no
+    - kind: ConditionGroup
+      id: checkConfirmation
+      conditions:
+        - id: confirmed
+          condition: =Topic.ConfirmStartOver = "Sí"
+          actions:
+            - kind: SendActivity
+              id: sendStartOver
+              activity:
+                text: "Perfecto, empezamos de nuevo. ¿Qué tipo de pliego necesitas crear?"
+            - kind: RedirectToTopic
+              id: redirectToStart
+              topicName: cr278_rfpFactory.CrearLicitacion
+        - id: cancelled
+          condition: =Topic.ConfirmStartOver = "No"
+          actions:
+            - kind: SendActivity
+              id: sendContinue
+              activity:
+                text: "De acuerdo, continuamos donde lo dejamos. ¿En qué te puedo ayudar?"
+schemaName: cr278_rfpFactory

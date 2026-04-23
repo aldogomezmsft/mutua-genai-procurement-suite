@@ -1,0 +1,21 @@
+mcs.metadata:
+  componentName: End of Conversation
+  description: Finalización de la conversación con resumen de evaluación.
+
+kind: AdaptiveDialog
+modelDescription: Cierra la conversación y ofrece un resumen de las evaluaciones realizadas.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: endConversationTrigger
+    intent: EndOfConversation
+    actions:
+      - kind: SendActivity
+        id: endMessage
+        activity:
+          text:
+            - "Gracias por usar el Evaluador de Propuestas 📊. Si has completado alguna evaluación, recuerda guardar los resultados en la plantilla Excel oficial.\n\n¡Hasta pronto!"
+            - "Ha sido un placer ayudarte con la evaluación. Recuerda que los scores deben ser validados por el comité de evaluación antes de ser definitivos.\n\n¡Hasta la próxima!"
+      - kind: EndConversation
+        id: endAction

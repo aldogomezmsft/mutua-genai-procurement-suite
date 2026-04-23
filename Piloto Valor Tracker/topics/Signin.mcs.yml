@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Manejo de inicio de sesión y autenticación.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: Signin
+    actions:
+      - kind: SendActivity
+        id: sendActivity_signin
+        activity:
+          text:
+            - "Para acceder a las métricas detalladas del piloto y a la documentación de SharePoint, necesitas estar autenticado con tu cuenta corporativa de Microsoft.\n\nPor favor, inicia sesión con tus credenciales de Mutua Madrileña."
+      - kind: OAuthInput
+        id: oauthInput
+        connectionName: MutuaEntraID
+inputType: text
+schemaName: cr278_pilotoValorTracker

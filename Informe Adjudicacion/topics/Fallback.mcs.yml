@@ -1,0 +1,17 @@
+kind: AdaptiveDialog
+modelDescription: Se activa cuando no se reconoce la intención del usuario. Ofrece orientación sobre las capacidades del agente.
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendActivity_fallback
+      activity:
+        text:
+          - "No he podido identificar tu solicitud. Puedo ayudarte con:\n\n- **Generar un informe de adjudicación** competitiva o directa\n- **Revisar un borrador** de informe existente\n- **Consultar el histórico** de adjudicaciones con un proveedor\n- **Guiarte en una adjudicación directa** con preguntas condicionales\n\n¿Podrías reformular tu consulta?"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Fallback
+  description: Respuesta cuando no se reconoce la intención del usuario.
+schemaName: cr278_informeAdjudicacion

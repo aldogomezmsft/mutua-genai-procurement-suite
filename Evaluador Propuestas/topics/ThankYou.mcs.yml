@@ -1,0 +1,20 @@
+mcs.metadata:
+  componentName: Thank You
+  description: Respuesta a agradecimientos del usuario.
+
+kind: AdaptiveDialog
+modelDescription: Responde a los agradecimientos del usuario de forma profesional.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: thankYouTrigger
+    intent: ThankYou
+    actions:
+      - kind: SendActivity
+        id: thankYouResponse
+        activity:
+          text:
+            - "¡De nada! 📊 Si necesitas evaluar más propuestas o revisar alguna puntuación, aquí estaré."
+            - "¡Con mucho gusto! Recuerda que puedo ayudarte a comparar propuestas y generar rankings en cualquier momento."
+            - "¡No hay de qué! Si necesitas ajustar alguna argumentación o revisar el scoring, no dudes en consultarme."

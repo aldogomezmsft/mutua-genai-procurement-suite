@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Respuesta a saludos del usuario.
+autoEndConversation: true
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: Greeting
+    actions:
+      - kind: SendActivity
+        id: sendActivity_greeting
+        activity:
+          text:
+            - "¡Hola! 👋 ¿En qué puedo ayudarte con el seguimiento del piloto de IA Generativa?"
+            - "¡Bienvenido/a! 📈 ¿Necesitas información sobre métricas del piloto, informes de progreso o KPIs?"
+            - "¡Hola! Estoy aquí para ayudarte con el Piloto & Valor Tracker. ¿Qué necesitas?"
+inputType: text
+schemaName: cr278_pilotoValorTracker

@@ -1,0 +1,20 @@
+mcs.metadata:
+  componentName: Escalate
+  description: Escalado a un agente humano cuando el evaluador no puede resolver la consulta.
+
+kind: AdaptiveDialog
+modelDescription: Escala la conversación a un miembro del comité de evaluación cuando el agente no puede resolver la solicitud.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: escalateTrigger
+    intent: Escalate
+    actions:
+      - kind: SendActivity
+        id: escalateMessage
+        activity:
+          text:
+            - "Entiendo que necesitas hablar con un miembro del comité de evaluación. Voy a transferirte ahora.\n\n📌 Tu consulta será atendida por el equipo de Compras y Evaluación de Mutua Madrileña."
+      - kind: TransferToAgent
+        id: transferAction

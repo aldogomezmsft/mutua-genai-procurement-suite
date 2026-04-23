@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Responde cuando el usuario expresa agradecimiento.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ThankYou
+  actions:
+    - kind: SendActivity
+      id: sendActivity_thankYou
+      activity:
+        text:
+          - "¡De nada! Si necesitas ajustar el informe o generar otro, aquí estaré. 📄"
+          - "¡Con gusto! Recuerda que puedo ayudarte a revisar el informe antes de su aprobación final."
+          - "¡No hay de qué! Si necesitas modificar alguna sección del informe, solo dime."
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Thank You
+  description: Respuesta a agradecimientos del usuario.
+schemaName: cr278_informeAdjudicacion

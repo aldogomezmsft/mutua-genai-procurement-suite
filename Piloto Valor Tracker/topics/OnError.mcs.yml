@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Manejo de errores del sistema en el Piloto Valor Tracker.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: -1
+triggers:
+  - kind: OnError
+    id: main
+    actions:
+      - kind: SendActivity
+        id: sendActivity_error
+        activity:
+          text:
+            - "Ha ocurrido un error inesperado. Por favor, intenta de nuevo en unos momentos.\n\nSi el problema persiste, contacta al equipo técnico del proyecto en el canal de Teams o en piloto-genai@mutua.es."
+      - kind: TraceActivity
+        id: traceActivity
+        text: "Error en Piloto Valor Tracker: {Turn.Activity.Text}"
+inputType: text
+schemaName: cr278_pilotoValorTracker

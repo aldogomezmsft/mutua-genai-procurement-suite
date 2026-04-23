@@ -1,0 +1,18 @@
+kind: AdaptiveDialog
+modelDescription: Se activa cuando se detectan múltiples temas coincidentes. Pide al usuario que aclare su intención.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: MultipleTopicsMatched
+  actions:
+    - kind: SendActivity
+      id: sendActivity_clarify
+      activity:
+        text:
+          - "He detectado que tu consulta podría referirse a varios temas. ¿Podrías indicarme cuál de estas opciones necesitas?\n\n1. **Generar un informe de adjudicación** para una licitación competitiva\n2. **Preparar un informe de adjudicación directa** con entrevista guiada\n3. **Revisar un borrador** de informe existente\n4. **Consultar histórico** de adjudicaciones anteriores"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Multiple Topics Matched
+  description: Desambiguación cuando se detectan múltiples intenciones.
+schemaName: cr278_informeAdjudicacion

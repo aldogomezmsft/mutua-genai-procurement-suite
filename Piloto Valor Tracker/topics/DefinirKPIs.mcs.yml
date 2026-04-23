@@ -1,0 +1,190 @@
+kind: AdaptiveDialog
+modelDescription: Topic personalizado para definir KPIs del piloto de IA Generativa según la fase y categoría seleccionada.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: 1
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: DefinirKPIs
+    triggerQueries:
+      - definir KPIs
+      - indicadores
+      - métricas piloto
+      - qué medir
+      - objetivos piloto
+      - KPIs del piloto
+      - indicadores clave
+      - métricas de rendimiento
+      - qué indicadores usar
+      - framework de métricas
+    actions:
+      - kind: SendActivity
+        id: sendActivity_intro
+        activity:
+          text:
+            - "📊 **Definición de KPIs del Piloto**\n\nVamos a construir un framework de KPIs adaptado a tus necesidades. Necesito algunos datos para personalizar la propuesta."
+
+      - kind: Question
+        id: question_fase
+        interruptionPolicy:
+          allowInterruption: true
+        variable: Topic.FasePiloto
+        prompt: "¿Para qué fase del piloto necesitas definir los KPIs?"
+        entity:
+          kind: EmbeddedChoice
+          choices:
+            - value: fase1
+              synonyms:
+                - Fase 1 - Piloto limitado
+                - fase 1
+                - piloto limitado
+                - primera fase
+                - 50-100 usuarios
+            - value: fase2
+              synonyms:
+                - Fase 2 - Piloto extendido
+                - fase 2
+                - piloto extendido
+                - segunda fase
+                - 500 usuarios
+            - value: fase3
+              synonyms:
+                - Fase 3 - Decisión de escalado
+                - fase 3
+                - escalado
+                - tercera fase
+                - escalado corporativo
+
+      - kind: Question
+        id: question_categoria
+        interruptionPolicy:
+          allowInterruption: true
+        variable: Topic.CategoriaMetricas
+        prompt: "¿Qué categorías de métricas te interesan más?"
+        entity:
+          kind: EmbeddedChoice
+          choices:
+            - value: adopcion
+              synonyms:
+                - Adopción
+                - adopción
+                - uso
+                - usuarios
+            - value: valor
+              synonyms:
+                - Valor de negocio
+                - valor
+                - ROI
+                - ahorro
+                - beneficios
+            - value: tecnicas
+              synonyms:
+                - Técnicas
+                - técnicas
+                - rendimiento
+                - performance
+                - disponibilidad
+            - value: gobierno
+              synonyms:
+                - Gobierno y cumplimiento
+                - gobierno
+                - cumplimiento
+                - compliance
+                - regulación
+            - value: todas
+              synonyms:
+                - Todas
+                - todas las categorías
+                - completo
+                - todas
+
+      - kind: ConditionGroup
+        id: conditionGroup_fase
+        conditions:
+          - id: condition_fase1
+            condition: =Topic.FasePiloto = "fase1"
+            actions:
+              - kind: SetVariable
+                id: setVar_faseDesc
+                variable: Topic.FaseDescripcion
+                value: "Fase 1 — Piloto Limitado (50-100 usuarios, 2-3 casos de uso)"
+              - kind: SetVariable
+                id: setVar_faseDuracion
+                variable: Topic.FaseDuracion
+                value: "2-3 meses"
+          - id: condition_fase2
+            condition: =Topic.FasePiloto = "fase2"
+            actions:
+              - kind: SetVariable
+                id: setVar_faseDesc2
+                variable: Topic.FaseDescripcion
+                value: "Fase 2 — Piloto Extendido (500+ usuarios, 5-8 casos de uso)"
+              - kind: SetVariable
+                id: setVar_faseDuracion2
+                variable: Topic.FaseDuracion
+                value: "3-6 meses"
+          - id: condition_fase3
+            condition: =Topic.FasePiloto = "fase3"
+            actions:
+              - kind: SetVariable
+                id: setVar_faseDesc3
+                variable: Topic.FaseDescripcion
+                value: "Fase 3 — Decisión de Escalado Corporativo"
+              - kind: SetVariable
+                id: setVar_faseDuracion3
+                variable: Topic.FaseDuracion
+                value: "1-2 meses (evaluación)"
+
+      - kind: SendActivity
+        id: sendActivity_framework
+        activity:
+          text:
+            - "📋 **Framework de KPIs para {Topic.FaseDescripcion}**\n\nDuración estimada: {Topic.FaseDuracion}\n\nA continuación te presento los KPIs recomendados. Generando el framework según la categoría seleccionada..."
+
+      - kind: ConditionGroup
+        id: conditionGroup_categorias
+        conditions:
+          - id: condition_adopcion
+            condition: =Topic.CategoriaMetricas = "adopcion" || Topic.CategoriaMetricas = "todas"
+            actions:
+              - kind: SendActivity
+                id: sendActivity_adopcion
+                activity:
+                  text:
+                    - "### 👥 KPIs de Adopción\n\n| KPI | Descripción | Objetivo | Medición | Frecuencia | Responsable |\n|-----|-------------|----------|----------|------------|-------------|\n| Usuarios activos | Nº usuarios que usan la solución | ≥70% grupo piloto | Logs plataforma | Semanal | Product Owner |\n| Frecuencia de uso | Sesiones por usuario/semana | ≥3 sesiones/semana | Analytics | Semanal | Product Owner |\n| CSAT | Satisfacción del usuario (1-5) | ≥4.0 | Encuesta in-app | Mensual | UX Research |\n| Tasa adopción funcionalidad | % usuarios por feature | ≥50% por feature | Analytics | Quincenal | Product Owner |\n| Tasa retención | % usuarios que repiten uso | ≥80% semanal | Analytics | Semanal | Product Owner |\n| NPS interno | Net Promoter Score | ≥30 | Encuesta | Mensual | UX Research |"
+
+          - id: condition_valor
+            condition: =Topic.CategoriaMetricas = "valor" || Topic.CategoriaMetricas = "todas"
+            actions:
+              - kind: SendActivity
+                id: sendActivity_valor
+                activity:
+                  text:
+                    - "### 💰 KPIs de Valor de Negocio\n\n| KPI | Descripción | Objetivo | Medición | Frecuencia | Responsable |\n|-----|-------------|----------|----------|------------|-------------|\n| Ahorro de tiempo | Horas ahorradas/semana/usuario | ≥2 horas | Encuesta + logs | Mensual | Business Analyst |\n| Mejora calidad | % reducción errores en documentos | ≥15% | Muestreo QA | Mensual | Quality Lead |\n| Productividad | Incremento tareas completadas | ≥10% | Métricas proceso | Mensual | Business Analyst |\n| Reducción ciclo | Días ahorrados en proceso | ≥20% | Timestamps proceso | Mensual | Process Owner |\n| ROI preliminar | Valor generado vs coste piloto | >1.0 | Cálculo financiero | Trimestral | Finance |"
+
+          - id: condition_tecnicas
+            condition: =Topic.CategoriaMetricas = "tecnicas" || Topic.CategoriaMetricas = "todas"
+            actions:
+              - kind: SendActivity
+                id: sendActivity_tecnicas
+                activity:
+                  text:
+                    - "### ⚙️ KPIs Técnicos\n\n| KPI | Descripción | Objetivo | Medición | Frecuencia | Responsable |\n|-----|-------------|----------|----------|------------|-------------|\n| Latencia respuesta | Tiempo de respuesta p95 | <3 segundos | APM monitoring | Diaria | Tech Lead |\n| Precisión | % respuestas correctas | ≥90% | Evaluación humana | Quincenal | QA Lead |\n| Disponibilidad | % uptime del servicio | ≥99.5% | Monitoring | Diaria | SRE/Ops |\n| Coste/interacción | Coste medio por consulta | <€0.15 | Facturación cloud | Mensual | FinOps |\n| Tasa errores | % consultas con error técnico | <2% | Logs errores | Diaria | Tech Lead |\n| Volumen consultas | Nº consultas procesadas | Baseline +10%/mes | Analytics | Semanal | Tech Lead |"
+
+          - id: condition_gobierno
+            condition: =Topic.CategoriaMetricas = "gobierno" || Topic.CategoriaMetricas = "todas"
+            actions:
+              - kind: SendActivity
+                id: sendActivity_gobierno
+                activity:
+                  text:
+                    - "### 🛡️ KPIs de Gobierno y Cumplimiento\n\n| KPI | Descripción | Objetivo | Medición | Frecuencia | Responsable |\n|-----|-------------|----------|----------|------------|-------------|\n| Incidentes cumplimiento | Nº incidentes normativos | 0 críticos | Registro incidentes | Continua | Compliance Officer |\n| Eventos protección datos | Accesos indebidos o fugas | 0 eventos | SIEM + DLP | Continua | DPO |\n| Completitud auditoría | % controles verificados | 100% | Checklist auditoría | Mensual | Auditoría Interna |\n| Supervisión humana | % decisiones revisadas | 100% (afectan cliente) | Logs aprobación | Semanal | Process Owner |\n| Sesgo/respuestas inadecuadas | Incidencias detectadas | 0 | Evaluación + feedback | Quincenal | Ethics Lead |"
+
+      - kind: SendActivity
+        id: sendActivity_cierre
+        activity:
+          text:
+            - "---\n\n💡 **Recomendaciones:**\n- Establece una **baseline** antes de iniciar el piloto para cada KPI\n- Define los **umbrales semáforo** (🟢🟡🔴) para cada métrica\n- Asigna **responsables claros** para la recopilación de cada dato\n- Programa **revisiones periódicas** (semanal para operativos, mensual para estratégicos)\n\n¿Quieres que profundice en algún KPI específico o que genere una plantilla de seguimiento?"
+inputType: text
+schemaName: cr278_pilotoValorTracker

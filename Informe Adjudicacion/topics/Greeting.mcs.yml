@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Responde a saludos del usuario con un mensaje amigable y profesional.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Greeting
+  actions:
+    - kind: SendActivity
+      id: sendActivity_greeting
+      activity:
+        text:
+          - "¡Hola! ¿En qué puedo ayudarte con los informes de adjudicación?"
+          - "¡Buenos días! Estoy listo para ayudarte con tu informe de adjudicación. ¿Qué necesitas?"
+          - "¡Hola! ¿Necesitas generar un informe de adjudicación o revisar uno existente?"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Greeting
+  description: Respuesta a saludos del usuario.
+schemaName: cr278_informeAdjudicacion

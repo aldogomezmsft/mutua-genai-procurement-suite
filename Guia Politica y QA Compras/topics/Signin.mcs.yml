@@ -1,0 +1,30 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.Signin
+  description: Gestión del inicio de sesión del usuario.
+
+kind: AdaptiveDialog
+modelDescription: Gestiona el flujo de autenticación del usuario mediante Microsoft Entra ID.
+
+beginDialog:
+  kind: OnSignIn
+  id: main
+
+  actions:
+    - kind: ConditionGroup
+      id: checkSignInStatus
+      conditions:
+        - id: signInSuccess
+          condition: =System.User.IsAuthenticated
+          actions:
+            - kind: SendActivity
+              id: sendSignInSuccess
+              activity:
+                text: "✅ Has iniciado sesión correctamente. ¿En qué puedo ayudarte con la política de compras?"
+
+        - id: signInFailure
+          condition: =!System.User.IsAuthenticated
+          actions:
+            - kind: SendActivity
+              id: sendSignInFailure
+              activity:
+                text: "No se ha podido completar el inicio de sesión. Por favor, inténtalo de nuevo. Si el problema persiste, contacta con el equipo de soporte técnico."

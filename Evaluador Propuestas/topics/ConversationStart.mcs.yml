@@ -1,0 +1,19 @@
+mcs.metadata:
+  componentName: Conversation Start
+  description: Mensaje de bienvenida al iniciar la conversación con el Evaluador de Propuestas.
+
+kind: AdaptiveDialog
+modelDescription: Mensaje de bienvenida del agente Evaluador de Propuestas.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnConversationStart
+    id: conversationStart
+    actions:
+      - kind: SendActivity
+        id: welcomeMessage
+        activity:
+          text:
+            - "¡Hola! Soy el **Evaluador de Propuestas** 📊\n\nPuedo ayudarte a evaluar propuestas técnicas y económicas siguiendo la metodología oficial de scoring de Mutua Madrileña.\n\n🔹 Evaluar una propuesta contra los criterios del RFP\n🔹 Comparar puntuaciones entre proveedores\n🔹 Generar argumentaciones para cada criterio\n🔹 Verificar notas de corte y generar el ranking final\n\n¿En qué puedo ayudarte hoy?"
+            - "¡Bienvenido/a al **Evaluador de Propuestas** 📊!\n\nEstoy aquí para asistirte en la evaluación de propuestas de proveedores según los criterios oficiales de Mutua Madrileña.\n\nPuedo puntuar propuestas técnicas y económicas, generar argumentaciones detalladas y crear rankings comparativos.\n\n¿Qué necesitas evaluar?"
+            - "¡Hola! 📊 Soy tu asistente de evaluación de propuestas.\n\nMi trabajo es ayudarte a aplicar la plantilla de scoring de Mutua Madrileña de forma objetiva y consistente.\n\nPuedo evaluar propuestas individuales o comparar varias a la vez.\n\n¿Empezamos?"

@@ -1,0 +1,42 @@
+kind: AdaptiveDialog
+modelDescription: Permite al usuario comenzar de nuevo el proceso de generación de informe descartando el progreso actual.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: StartOver
+  actions:
+    - kind: Question
+      id: question_confirmStartOver
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.confirmStartOver
+      prompt: "¿Estás seguro de que quieres empezar de nuevo? Se perderá la información recopilada hasta ahora."
+      kind: ChoiceInput
+      choices:
+        - value: "Sí, empezar de nuevo"
+        - value: "No, continuar"
+    - kind: ConditionGroup
+      id: conditionGroup_startOver
+      conditions:
+        - id: condition_yes
+          condition: =init.confirmStartOver == "Sí, empezar de nuevo"
+          actions:
+            - kind: SendActivity
+              id: sendActivity_startingOver
+              activity:
+                text:
+                  - "De acuerdo, empezamos de nuevo. ¿Qué tipo de informe de adjudicación necesitas generar?"
+            - kind: ResetConversation
+              id: resetConversation
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_continue
+          activity:
+            text:
+              - "Perfecto, continuamos donde lo dejamos."
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Start Over
+  description: Reinicio del proceso con confirmación.
+schemaName: cr278_informeAdjudicacion

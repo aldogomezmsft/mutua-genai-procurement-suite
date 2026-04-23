@@ -1,0 +1,63 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.StartOver
+  description: Permite al usuario reiniciar la conversación desde el principio.
+
+kind: AdaptiveDialog
+modelDescription: El usuario desea empezar de nuevo la conversación. Confirma y reinicia.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: StartOver
+  triggerQueries:
+    - Empezar de nuevo
+    - Reiniciar
+    - Volver a empezar
+    - Desde el principio
+    - Comenzar de nuevo
+    - Start over
+
+  actions:
+    - kind: Question
+      id: confirmStartOver
+      interruptionPolicy:
+        allowInterruption: false
+      variable: Topic.ConfirmRestart
+      prompt: "¿Estás seguro/a de que quieres empezar de nuevo? Se perderá el progreso de esta conversación."
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - displayName: "Sí"
+              values:
+                - Sí
+                - Si
+                - Claro
+                - Confirmo
+            - displayName: "No"
+              values:
+                - No
+                - Cancelar
+                - Mejor no
+
+    - kind: ConditionGroup
+      id: checkConfirmation
+      conditions:
+        - id: confirmed
+          condition: =Topic.ConfirmRestart = "Sí"
+          actions:
+            - kind: SendActivity
+              id: sendRestarting
+              activity:
+                text: "De acuerdo, empezamos de nuevo. 🔄"
+            - kind: BeginDialog
+              id: goToStart
+              dialog: cr278_guiaPoliticaYQaCompras.topic.ConversationStart
+        - id: cancelled
+          condition: =Topic.ConfirmRestart = "No"
+          actions:
+            - kind: SendActivity
+              id: sendCancelled
+              activity:
+                text: "Perfecto, continuamos donde estábamos. ¿En qué más puedo ayudarte?"

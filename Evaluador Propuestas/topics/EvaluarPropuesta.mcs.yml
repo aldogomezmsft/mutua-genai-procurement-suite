@@ -1,0 +1,229 @@
+mcs.metadata:
+  componentName: Evaluar Propuesta
+  description: Topic principal para evaluar una propuesta técnica y económica de un proveedor contra los criterios del RFP.
+
+kind: AdaptiveDialog
+modelDescription: Evalúa una propuesta de proveedor criterio por criterio, genera puntuaciones con argumentación y verifica la nota de corte.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: evaluarPropuestaTrigger
+    intent: EvaluarPropuesta
+    triggerPhrases:
+      - evaluar propuesta
+      - scoring
+      - puntuar
+      - calificar
+      - valorar propuesta
+      - evaluación técnica
+      - evaluación económica
+      - puntuar propuesta
+      - evaluar proveedor
+      - scoring de propuesta
+      - valoración técnica
+      - calificar proveedor
+
+    actions:
+      # Paso 1: Identificar proveedor
+      - kind: Question
+        id: askVendor
+        text: "📋 **Evaluación de Propuesta**\n\n¿Qué proveedor o propuesta deseas evaluar? Indica el nombre del proveedor."
+        variable: vendorName
+        entity: StringEntity
+
+      # Paso 2: Solicitar documento
+      - kind: Question
+        id: askDocument
+        text: "Perfecto, vamos a evaluar la propuesta de **{vendorName}**.\n\n📄 ¿Tienes el documento de la propuesta? Puedes:\n- Pegar el contenido de la propuesta directamente\n- Adjuntar el documento\n- Indicarme que busque en la documentación disponible"
+        variable: proposalContent
+        entity: StringEntity
+
+      # Paso 3: Confirmación de inicio
+      - kind: SendActivity
+        id: startEvaluation
+        activity:
+          text: "📊 **Iniciando evaluación de {vendorName}**\n\nVoy a analizar la propuesta según los 4 criterios principales del RFP MUT-RFP-2026-GENAI-001:\n\n1️⃣ Capacidad tecnológica y funcional (40%)\n2️⃣ Gobierno, seguridad y cumplimiento (25%)\n3️⃣ Modelo de implantación y acompañamiento (20%)\n4️⃣ Propuesta económica (15%)\n\n⚠️ **Nota de corte técnica: 50 puntos** (media ponderada de criterios 1, 2 y 3)\n\nAnalizando la propuesta..."
+
+      # Paso 4: Evaluación Criterio 1 — Capacidad tecnológica
+      - kind: GenerativeAnswer
+        id: evalTecnologia
+        prompt: |
+          Analiza la siguiente propuesta del proveedor {vendorName} y evalúa el criterio "Capacidad tecnológica y funcional" (peso: 40%).
+
+          Propuesta: {proposalContent}
+
+          Evalúa los siguientes subcriterios (1-100 cada uno):
+          1. Cobertura funcional respecto a los requisitos del RFP
+          2. Arquitectura técnica propuesta (escalabilidad, resiliencia, modernidad)
+          3. Capacidades de integración con el ecosistema existente
+          4. Modelo LLM propuesto (capacidades, personalización, fine-tuning)
+          5. Roadmap de producto y evolución tecnológica
+
+          Para CADA subcriterio proporciona:
+          - 📌 Evidencia encontrada (citas textuales de la propuesta)
+          - 📊 Puntuación: XX/100
+          - 📝 Argumentación detallada
+          - ⚠️ Información faltante (si aplica)
+
+          Al final, calcula la media del criterio.
+
+          Formato de respuesta:
+          📋 CRITERIO 1: Capacidad tecnológica y funcional (40%)
+          [Evaluación detallada de cada subcriterio]
+          📊 MEDIA DEL CRITERIO: XX/100
+        variable: evalTecnologiaResult
+
+      # Paso 5: Evaluación Criterio 2 — Gobierno y seguridad
+      - kind: GenerativeAnswer
+        id: evalGobierno
+        prompt: |
+          Continúa la evaluación de la propuesta de {vendorName}. Ahora evalúa el criterio "Gobierno, seguridad y cumplimiento" (peso: 25%).
+
+          Propuesta: {proposalContent}
+
+          Evalúa los siguientes subcriterios (1-100 cada uno):
+          1. Protección de datos y privacidad (GDPR, datos sensibles de asegurados)
+          2. Trazabilidad y auditoría de decisiones IA
+          3. Cumplimiento del AI Act europeo
+          4. DORA readiness (resiliencia operativa digital)
+          5. Modelo de gobierno de IA propuesto
+
+          Para CADA subcriterio proporciona:
+          - 📌 Evidencia encontrada
+          - 📊 Puntuación: XX/100
+          - 📝 Argumentación detallada
+          - ⚠️ Información faltante (si aplica)
+
+          Formato:
+          📋 CRITERIO 2: Gobierno, seguridad y cumplimiento (25%)
+          [Evaluación detallada]
+          📊 MEDIA DEL CRITERIO: XX/100
+        variable: evalGobiernoResult
+
+      # Paso 6: Evaluación Criterio 3 — Implantación
+      - kind: GenerativeAnswer
+        id: evalImplantacion
+        prompt: |
+          Continúa la evaluación de la propuesta de {vendorName}. Ahora evalúa el criterio "Modelo de implantación y acompañamiento" (peso: 20%).
+
+          Propuesta: {proposalContent}
+
+          Evalúa los siguientes subcriterios (1-100 cada uno):
+          1. Plan de despliegue (fases, hitos, plazos realistas)
+          2. Transferencia de conocimiento al equipo de Mutua
+          3. Modelo de soporte y SLAs propuestos
+          4. Change management y adopción por usuarios finales
+          5. Equipo asignado (perfiles, experiencia, dedicación)
+
+          Para CADA subcriterio proporciona:
+          - 📌 Evidencia encontrada
+          - 📊 Puntuación: XX/100
+          - 📝 Argumentación detallada
+          - ⚠️ Información faltante (si aplica)
+
+          Formato:
+          📋 CRITERIO 3: Modelo de implantación y acompañamiento (20%)
+          [Evaluación detallada]
+          📊 MEDIA DEL CRITERIO: XX/100
+        variable: evalImplantacionResult
+
+      # Paso 7: Verificación nota de corte
+      - kind: GenerativeAnswer
+        id: checkNotaCorte
+        prompt: |
+          Con los resultados de los criterios técnicos evaluados para {vendorName}:
+
+          - Criterio 1 (Tecnología, 40%): {evalTecnologiaResult}
+          - Criterio 2 (Gobierno, 25%): {evalGobiernoResult}
+          - Criterio 3 (Implantación, 20%): {evalImplantacionResult}
+
+          Calcula la nota técnica ponderada (media ponderada de los 3 criterios técnicos, renormalizando los pesos al 100%: Tecnología ~47%, Gobierno ~29%, Implantación ~24%).
+
+          ⚠️ NOTA DE CORTE: 50 puntos
+
+          Si la nota técnica ponderada es INFERIOR a 50:
+          - Indica claramente que la propuesta NO SUPERA la nota de corte
+          - La propuesta queda EXCLUIDA de la evaluación económica
+          - Proporciona las razones principales
+
+          Si la nota técnica es IGUAL O SUPERIOR a 50:
+          - Indica que la propuesta SUPERA la nota de corte
+          - Procede con la evaluación económica
+
+          Formato:
+          🔍 VERIFICACIÓN NOTA DE CORTE
+          📊 Nota técnica ponderada: XX/100
+          ✅/❌ Resultado: SUPERA / NO SUPERA la nota de corte (50)
+        variable: notaCorteResult
+
+      # Paso 8: Evaluación Criterio 4 — Económica (solo si supera nota de corte)
+      - kind: GenerativeAnswer
+        id: evalEconomica
+        prompt: |
+          Evalúa el criterio "Propuesta económica" (peso: 15%) para {vendorName}.
+
+          Nota: Si la propuesta no superó la nota de corte técnica, indica que esta evaluación es solo informativa y no se incluirá en el ranking final.
+
+          Resultado nota de corte: {notaCorteResult}
+
+          Propuesta: {proposalContent}
+
+          Evalúa los siguientes subcriterios (1-100 cada uno):
+          1. Coste total de propiedad (TCO) a 3 y 5 años
+          2. Estructura de precios (transparencia, desglose)
+          3. Escalabilidad de costes según volumen de uso
+          4. Flexibilidad contractual (salida, modificaciones)
+          5. Costes ocultos o no explícitos identificados
+
+          Para CADA subcriterio proporciona:
+          - 📌 Evidencia encontrada
+          - 📊 Puntuación: XX/100
+          - 📝 Argumentación detallada
+          - ⚠️ Información faltante (si aplica)
+
+          Formato:
+          📋 CRITERIO 4: Propuesta económica (15%)
+          [Evaluación detallada]
+          📊 MEDIA DEL CRITERIO: XX/100
+        variable: evalEconomicaResult
+
+      # Paso 9: Resumen scorecard
+      - kind: GenerativeAnswer
+        id: scorecardSummary
+        prompt: |
+          Genera el SCORECARD COMPLETO de la evaluación de {vendorName}:
+
+          Resultados por criterio:
+          - Criterio 1 (Tecnología, 40%): {evalTecnologiaResult}
+          - Criterio 2 (Gobierno, 25%): {evalGobiernoResult}
+          - Criterio 3 (Implantación, 20%): {evalImplantacionResult}
+          - Nota de corte: {notaCorteResult}
+          - Criterio 4 (Económica, 15%): {evalEconomicaResult}
+
+          Genera una tabla resumen con:
+
+          📊 **SCORECARD — {vendorName}**
+
+          | Criterio | Peso | Puntuación | Ponderada |
+          |----------|------|-----------|-----------|
+          | Capacidad tecnológica y funcional | 40% | XX/100 | XX |
+          | Gobierno, seguridad y cumplimiento | 25% | XX/100 | XX |
+          | Modelo de implantación | 20% | XX/100 | XX |
+          | Propuesta económica | 15% | XX/100 | XX |
+          | **TOTAL** | **100%** | | **XX/100** |
+
+          ✅/❌ Nota de corte técnica (50): SUPERADA / NO SUPERADA
+
+          📝 **Resumen ejecutivo**: [2-3 líneas con fortalezas y debilidades principales]
+
+          💡 **Recomendación**: [Recomendación clara basada en la evaluación]
+
+          ⚠️ **Información pendiente**: [Lista de aspectos que necesitan aclaración del proveedor]
+        variable: scorecardResult
+
+      # Paso 10: Presentar resultado final
+      - kind: SendActivity
+        id: finalResult
+        activity:
+          text: "{scorecardResult}\n\n---\n📋 ¿Deseas:\n- Ajustar alguna puntuación o argumentación\n- Evaluar otra propuesta\n- Generar el ranking comparativo con otros proveedores"

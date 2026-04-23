@@ -1,0 +1,32 @@
+mcs.metadata:
+  componentName: cr278_rfpFactory
+  description: Configuración del agente RFP Factory para la creación de pliegos y bases de licitación.
+kind: ComponentSettings
+schemaName: cr278_rfpFactory
+language: 1034
+aISettings:
+  contentModeration:
+    enabled: true
+  knowledgeSources:
+    enabled: true
+  generativeAnswers:
+    enabled: true
+  generativeActions:
+    enabled: true
+  copilotStudio:
+    enabled: true
+  classicMode:
+    enabled: false
+  intentRecognition:
+    enabled: true
+  entityDetection:
+    enabled: true
+  sentimentAnalysis:
+    enabled: true
+conversationSettings:
+  endConversation:
+    enabled: true
+    idleTimeoutMinutes: 30
+  authentication:
+    required: true
+    provider: MicrosoftEntraId

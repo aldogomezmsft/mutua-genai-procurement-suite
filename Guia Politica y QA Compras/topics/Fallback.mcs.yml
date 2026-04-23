@@ -1,0 +1,38 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.Fallback
+  description: Respuesta cuando el agente no entiende la consulta del usuario.
+
+kind: AdaptiveDialog
+modelDescription: Maneja situaciones donde el agente no puede entender o responder la pregunta del usuario. Incluye contador de intentos para escalar si es necesario.
+
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+
+  actions:
+    - kind: SetVariable
+      id: incrementCounter
+      variable: Topic.FallbackCount
+      value: =coalesce(Topic.FallbackCount, 0) + 1
+
+    - kind: ConditionGroup
+      id: checkFallbackCount
+      conditions:
+        - id: underThreshold
+          condition: =Topic.FallbackCount < 3
+          actions:
+            - kind: SendActivity
+              id: sendRephrase
+              activity:
+                text: "Lo siento, no he podido entender tu consulta. ¿Podrías reformularla con más detalle? Por ejemplo, puedes preguntarme sobre:\n\n• **Normativa de compras**: umbrales, aprobaciones, procedimientos\n• **Gestión de Q&A**: preparar respuestas a preguntas de licitadores\n• **Procesos de licitación**: pasos, plazos, documentación"
+
+        - id: overThreshold
+          condition: =Topic.FallbackCount >= 3
+          actions:
+            - kind: SendActivity
+              id: sendEscalateMessage
+              activity:
+                text: "Parece que no estoy consiguiendo ayudarte con esta consulta. Voy a transferirte a un especialista de la Dirección de Compras."
+            - kind: BeginDialog
+              id: callEscalate
+              dialog: cr278_guiaPoliticaYQaCompras.topic.Escalate

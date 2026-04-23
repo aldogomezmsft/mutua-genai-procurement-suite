@@ -1,0 +1,33 @@
+mcs.metadata:
+  componentName: Evaluador Propuestas Settings
+  description: Configuración del agente Evaluador de Propuestas de Mutua Madrileña.
+
+kind: ComponentSettings
+schemaName: cr278_evaluadorPropuestas
+
+language:
+  code: 1034
+  name: Español (España)
+
+aISettings:
+  generateAnswersEnabled: true
+  generateQuestionsEnabled: true
+  useGPTFallbackTopic: true
+  allowAgentToEndConversation: true
+  enableMultilingualSupport: false
+  primaryLanguage: es-ES
+  knowledgeSourcesEnabled: true
+  orchestrationType: generative
+
+conversationSettings:
+  enableCodeExecution: false
+  enableFilesUpload: true
+  maxTurnsPerConversation: 100
+
+analyticsSettings:
+  enabled: true
+  trackConversationOutcomes: true
+
+securitySettings:
+  authenticationRequired: false
+  requireGroupMembership: false

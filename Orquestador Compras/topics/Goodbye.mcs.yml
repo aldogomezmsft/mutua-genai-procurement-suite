@@ -1,0 +1,44 @@
+kind: AdaptiveDialog
+modelDescription: Maneja la despedida del usuario y confirma si desea finalizar la conversación.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Adiós
+      - Hasta luego
+      - Nos vemos
+      - Chao
+      - Me voy
+      - Hasta pronto
+      - Bye
+      - Goodbye
+  actions:
+    - kind: Question
+      id: question_confirmGoodbye
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.ConfirmEnd
+      prompt: "¿Quieres finalizar la conversación? Si tienes más consultas sobre compras, estaré encantado de ayudarte."
+      entity:
+        kind: EPrebuiltEntities
+        entityType: BooleanPrebuiltEntity
+    - kind: ConditionGroup
+      id: conditionGroup_goodbye
+      conditions:
+        - id: condition_confirmEnd
+          condition: =Topic.ConfirmEnd
+          actions:
+            - kind: SendActivity
+              id: sendActivity_goodbye
+              activity:
+                text: "¡Hasta pronto! Ha sido un placer ayudarte con el proceso de compras. ¡Que tengas un buen día! 👋"
+            - kind: EndConversation
+              id: endConversation_goodbye
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_continue
+          activity:
+            text: "¡Perfecto! Seguimos entonces. ¿En qué más puedo ayudarte?"

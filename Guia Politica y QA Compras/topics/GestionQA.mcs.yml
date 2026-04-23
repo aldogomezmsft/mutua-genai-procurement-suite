@@ -1,0 +1,183 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.GestionQA
+  description: Gestión de preguntas y respuestas (Q&A) de licitaciones para su publicación anonimizada.
+
+kind: AdaptiveDialog
+modelDescription: |
+  Topic personalizado para gestionar el ciclo completo de Q&A de licitaciones:
+  recopilar preguntas de proveedores, agruparlas por tema, proponer respuestas anonimizadas
+  basadas en el pliego, y generar el documento Q&A consolidado para publicar a todos los licitadores.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: GestionQA
+  triggerQueries:
+    - Preguntas de proveedores
+    - Q&A
+    - Preguntas de licitadores
+    - Consolidar preguntas
+    - Respuestas licitación
+    - Documento de preguntas y respuestas
+    - Gestionar preguntas
+    - Preguntas del pliego
+    - Preparar respuestas
+    - Q&A consolidado
+
+  actions:
+    - kind: SendActivity
+      id: sendQAIntro
+      activity:
+        text: |
+          Perfecto, vamos a gestionar las preguntas de los licitadores. 📝
+
+          Te guiaré en el proceso de:
+          1. **Recopilar** las preguntas recibidas
+          2. **Agruparlas** por temática
+          3. **Proponer respuestas** anonimizadas basadas en el pliego
+          4. **Generar** el documento Q&A consolidado
+
+          ⚠️ **Recuerda**: todas las respuestas se compartirán anonimizadas con todos los licitadores a través de **licitaciones.ia@mutua.es**.
+
+    # Paso 1: Recopilar preguntas
+    - kind: Question
+      id: askPreguntas
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.PreguntasRecibidas
+      prompt: |
+        **Paso 1: Recopilar preguntas** 📥
+
+        Por favor, pega o describe las preguntas recibidas de los proveedores.
+
+        Puedes pegarlas tal cual las recibiste — yo me encargo de anonimizarlas y organizarlas. Si son varias, sepáralas con un salto de línea o numéralas.
+      entity:
+        kind: PrebuiltEntity
+        entityName: String
+
+    # Paso 2: Identificar la licitación
+    - kind: Question
+      id: askLicitacion
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.ReferenciaLicitacion
+      prompt: |
+        **Paso 2: Identificar la licitación** 📋
+
+        ¿A qué licitación corresponden estas preguntas?
+
+        Por ejemplo: MUT-RFP-2026-GENAI-001, o describe brevemente el objeto del contrato.
+      entity:
+        kind: PrebuiltEntity
+        entityName: String
+
+    # Paso 3: Procesar y agrupar
+    - kind: SendActivity
+      id: sendProcessing
+      activity:
+        text: "Procesando las preguntas... Voy a agruparlas por temática y preparar propuestas de respuesta anonimizadas. 🔄"
+
+    - kind: SearchAndSummarizeContent
+      id: searchTenderDocs
+      userMessage: |
+        Tengo las siguientes preguntas de licitadores para la licitación {Topic.ReferenciaLicitacion}:
+
+        {Topic.PreguntasRecibidas}
+
+        Necesito:
+        1. Agrupar las preguntas por temática (administrativa, técnica, económica, calendario, otro).
+        2. Proponer una respuesta para cada pregunta basada en el pliego de condiciones y la documentación de la licitación.
+        3. Asegurar que NINGUNA respuesta contiene nombres de proveedores o información que identifique al licitador que formuló la pregunta.
+        4. Generar el resultado en formato de tabla Q&A consolidado con columnas: Nº, Tema, Pregunta, Respuesta, Referencia.
+      moderationLevel: Medium
+      numberOfResults: 5
+      sharePointSearchSiteUrl: "https://microsofteur.sharepoint.com/sites/MutuaCompras"
+
+      publicDataSource:
+        kind: DisabledDataSource
+
+      responseFormatInstructions: |
+        Responde en español.
+        Genera un documento Q&A consolidado con este formato:
+
+        **Q&A CONSOLIDADO — {Topic.ReferenciaLicitacion}**
+        **Fecha de publicación**: {Today()}
+        **Canal de comunicación**: licitaciones.ia@mutua.es
+
+        | Nº | Tema | Pregunta | Respuesta | Referencia |
+        |----|------|----------|-----------|------------|
+        | 1  | ...  | ...      | ...       | ...        |
+
+        Reglas:
+        - ANONIMIZAR todas las preguntas (eliminar referencias al proveedor que pregunta).
+        - Citar siempre la sección del pliego o documento normativo en la columna "Referencia".
+        - Si no hay información suficiente para responder, indicar "Pendiente de aclaración por la Dirección de Compras".
+        - Agrupar por tema: Administrativa, Técnica, Económica, Calendario, Otro.
+
+    # Paso 4: Confirmación
+    - kind: SendActivity
+      id: sendQAComplete
+      activity:
+        text: |
+          ✅ **Q&A consolidado generado**
+
+          Revisa el documento anterior y confirma si:
+          - ¿Las respuestas son correctas y completas?
+          - ¿Hay alguna pregunta que requiera revisión por la Dirección de Compras?
+          - ¿Quieres que ajuste alguna respuesta?
+
+          Una vez aprobado, el documento estará listo para publicar a todos los licitadores a través de **licitaciones.ia@mutua.es**.
+
+    - kind: Question
+      id: askApproval
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.QAApproval
+      prompt: "¿El Q&A consolidado está listo para publicar, o necesitas hacer cambios?"
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - displayName: "✅ Listo para publicar"
+              values:
+                - Listo
+                - Aprobado
+                - Publicar
+                - Ok
+            - displayName: "✏️ Necesito hacer cambios"
+              values:
+                - Cambios
+                - Modificar
+                - Ajustar
+                - Editar
+            - displayName: "🔍 Necesita revisión de Compras"
+              values:
+                - Revisión
+                - Revisar
+                - Dirección de Compras
+
+    - kind: ConditionGroup
+      id: checkApproval
+      conditions:
+        - id: approved
+          condition: =Topic.QAApproval = "✅ Listo para publicar"
+          actions:
+            - kind: SendActivity
+              id: sendApproved
+              activity:
+                text: "✅ Perfecto. El Q&A consolidado está aprobado y listo para su publicación a través de **licitaciones.ia@mutua.es**. Recuerda que todas las respuestas se compartirán de forma anonimizada con todos los licitadores."
+        - id: needsChanges
+          condition: =Topic.QAApproval = "✏️ Necesito hacer cambios"
+          actions:
+            - kind: SendActivity
+              id: sendChanges
+              activity:
+                text: "Entendido. Indícame qué preguntas o respuestas quieres modificar y haré los ajustes necesarios."
+        - id: needsReview
+          condition: =Topic.QAApproval = "🔍 Necesita revisión de Compras"
+          actions:
+            - kind: SendActivity
+              id: sendReview
+              activity:
+                text: "De acuerdo. Recomiendo enviar el borrador del Q&A a la **Dirección de Compras** para su revisión antes de publicarlo. Puedes remitirlo a **licitaciones.ia@mutua.es** con el asunto 'Revisión Q&A — {Topic.ReferenciaLicitacion}'."

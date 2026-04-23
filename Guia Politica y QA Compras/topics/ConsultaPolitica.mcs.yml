@@ -1,0 +1,182 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.ConsultaPolitica
+  description: Consulta guiada sobre la política interna de compras de Mutua Madrileña.
+
+kind: AdaptiveDialog
+modelDescription: |
+  Topic personalizado que guía al usuario a través de preguntas condicionales para determinar el procedimiento de compras aplicable según la normativa interna de Mutua Madrileña.
+  Recopila información sobre importe, tipo de servicio, contrato previo y tipo de contratación para orientar correctamente.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ConsultaPolitica
+  triggerQueries:
+    - Política de compras
+    - Normativa de compras
+    - Umbral de compras
+    - Aprobación de compras
+    - Procedimiento de compras
+    - Adjudicación directa
+    - Licitación competitiva
+    - Negociado
+    - Procedimiento de contratación
+    - Qué normativa aplica
+    - Cómo comprar
+    - Proceso de compra
+
+  actions:
+    - kind: SendActivity
+      id: sendIntro
+      activity:
+        text: "Voy a hacerte unas preguntas para orientarte hacia el procedimiento de compras adecuado según la normativa de Mutua Madrileña. 📋"
+
+    # Pregunta 1: Importe estimado
+    - kind: Question
+      id: askImporte
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.ImporteEstimado
+      prompt: "**1️⃣ ¿Cuál es el importe estimado de la compra o contratación?**\n\nPuedes indicar una cifra aproximada (ejemplo: 30.000€, 150.000€)."
+      entity:
+        kind: PrebuiltEntity
+        entityName: String
+
+    # Pregunta 2: Tipo de servicio
+    - kind: Question
+      id: askTipoServicio
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.TipoServicio
+      prompt: "**2️⃣ ¿Qué tipo de servicio o suministro es?**"
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - displayName: "🖥️ Servicio TIC"
+              values:
+                - Servicio TIC
+                - TIC
+                - Tecnología
+                - Software
+                - IT
+            - displayName: "📊 Consultoría"
+              values:
+                - Consultoría
+                - Asesoría
+                - Consulting
+            - displayName: "📦 Suministro"
+              values:
+                - Suministro
+                - Material
+                - Equipamiento
+            - displayName: "🏗️ Obra"
+              values:
+                - Obra
+                - Construcción
+                - Reforma
+            - displayName: "📄 Otro"
+              values:
+                - Otro
+                - Otros
+                - No sé
+
+    # Pregunta 3: Contrato previo
+    - kind: Question
+      id: askContratoPrevio
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.ContratoPrevio
+      prompt: "**3️⃣ ¿Existe un contrato previo vigente para este servicio/suministro?**"
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - displayName: "Sí"
+              values:
+                - Sí
+                - Si
+                - Hay contrato
+            - displayName: "No"
+              values:
+                - No
+                - No hay
+                - No existe
+            - displayName: "No lo sé"
+              values:
+                - No lo sé
+                - No estoy seguro
+                - No sé
+
+    # Pregunta 4: Tipo de contratación
+    - kind: Question
+      id: askTipoContratacion
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.TipoContratacion
+      prompt: "**4️⃣ ¿Es una renovación de contrato existente o una nueva contratación?**"
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - displayName: "🔄 Renovación"
+              values:
+                - Renovación
+                - Renovar
+                - Extensión
+            - displayName: "🆕 Nueva contratación"
+              values:
+                - Nueva contratación
+                - Nueva
+                - Nuevo contrato
+            - displayName: "No estoy seguro/a"
+              values:
+                - No estoy seguro
+                - No sé
+                - Duda
+
+    # Resumen y búsqueda
+    - kind: SendActivity
+      id: sendResumen
+      activity:
+        text: |
+          Perfecto, con la información que me has proporcionado:
+
+          • **Importe estimado**: {Topic.ImporteEstimado}
+          • **Tipo de servicio**: {Topic.TipoServicio}
+          • **Contrato previo**: {Topic.ContratoPrevio}
+          • **Tipo de contratación**: {Topic.TipoContratacion}
+
+          Voy a buscar en la normativa el procedimiento aplicable... 🔍
+
+    # Buscar en la base de conocimiento
+    - kind: SearchAndSummarizeContent
+      id: searchPolicy
+      userMessage: |
+        Procedimiento de compras aplicable para: importe {Topic.ImporteEstimado}, tipo de servicio {Topic.TipoServicio}, contrato previo {Topic.ContratoPrevio}, tipo de contratación {Topic.TipoContratacion}. Indica el procedimiento correcto (adjudicación directa, negociado, licitación competitiva), los umbrales aplicables, la documentación necesaria, los niveles de aprobación y los plazos estimados.
+      moderationLevel: Medium
+      numberOfResults: 5
+      sharePointSearchSiteUrl: "https://microsofteur.sharepoint.com/sites/MutuaCompras"
+
+      publicDataSource:
+        kind: DisabledDataSource
+
+      responseFormatInstructions: |
+        Responde en español.
+        Estructura la respuesta así:
+        1. **Procedimiento aplicable**: indica cuál corresponde y por qué.
+        2. **Umbrales**: detalla los umbrales económicos relevantes.
+        3. **Documentación necesaria**: lista los documentos requeridos.
+        4. **Niveles de aprobación**: indica quién debe aprobar.
+        5. **Plazos estimados**: proporciona una estimación de tiempos.
+        6. **Referencia normativa**: cita el documento o sección de la política.
+
+        Si no encuentras información suficiente, indícalo claramente y sugiere contactar con licitaciones.ia@mutua.es.
+
+    - kind: SendActivity
+      id: sendFollowUp
+      activity:
+        text: "¿Necesitas más información sobre este procedimiento o tienes alguna otra consulta sobre la política de compras?"

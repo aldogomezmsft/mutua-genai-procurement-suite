@@ -1,0 +1,330 @@
+kind: AdaptiveDialog
+modelDescription: Entrevista guiada para adjudicación directa. Realiza preguntas condicionales para recopilar toda la justificación necesaria y generar el informe de adjudicación directa.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: EntrevistaGuiada
+  triggerQueries:
+    - adjudicación directa
+    - entrevista guiada
+    - justificar adjudicación directa
+    - informe adjudicación directa
+    - adjudicación sin licitación
+    - contratación directa
+  actions:
+    - kind: SendActivity
+      id: sendActivity_introEntrevista
+      activity:
+        text:
+          - "Vamos a preparar el informe de adjudicación directa. Te haré una serie de preguntas para recopilar toda la información necesaria y justificar adecuadamente la decisión.\n\nComencemos 👇"
+
+    # Pregunta 1: Referencia del expediente
+    - kind: Question
+      id: question_referenciaExpediente
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.referenciaExpediente
+      prompt: "¿Cuál es la referencia del expediente de contratación?"
+      kind: TextInput
+
+    # Pregunta 2: Área solicitante
+    - kind: Question
+      id: question_areaSolicitante
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.areaSolicitante
+      prompt: "¿Cuál es el área solicitante?"
+      kind: TextInput
+
+    # Pregunta 3: Objeto de la contratación
+    - kind: Question
+      id: question_objetoContratacion
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.objetoContratacion
+      prompt: "¿Cuál es el objeto de la contratación? Describe el servicio o producto a contratar."
+      kind: TextInput
+
+    # Pregunta 4: Proveedor propuesto
+    - kind: Question
+      id: question_proveedorPropuesto
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.proveedorPropuesto
+      prompt: "¿Cuál es el proveedor propuesto para la adjudicación directa?"
+      kind: TextInput
+
+    # Pregunta 5: Importe total estimado
+    - kind: Question
+      id: question_importeEstimado
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.importeEstimado
+      prompt: "¿Cuál es el importe total estimado de la contratación (€)?"
+      kind: TextInput
+
+    # Pregunta 6: Justificación de la adjudicación directa
+    - kind: Question
+      id: question_justificacion
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.justificacion
+      prompt: "¿Cuál es la justificación de la adjudicación directa?"
+      kind: ChoiceInput
+      choices:
+        - value: Exclusividad técnica
+        - value: Urgencia acreditada
+        - value: Importe menor al umbral
+        - value: Continuidad de servicio existente
+        - value: Otra
+
+    # Pregunta 6b: Si es "Otra", pedir detalle
+    - kind: ConditionGroup
+      id: conditionGroup_justificacionOtra
+      conditions:
+        - id: condition_otra
+          condition: =init.justificacion == "Otra"
+          actions:
+            - kind: Question
+              id: question_justificacionDetalle
+              interruptionPolicy:
+                allowInterruption: true
+              variable: init.justificacionDetalle
+              prompt: "Por favor, describe la justificación específica para esta adjudicación directa."
+              kind: TextInput
+
+    # Pregunta 7: Adjudicaciones directas previas
+    - kind: Question
+      id: question_adjudicacionesPrevias
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.hayAdjudicacionesPrevias
+      prompt: "¿Hubo adjudicaciones directas previas con este mismo proveedor?"
+      kind: ChoiceInput
+      choices:
+        - value: "Sí"
+        - value: "No"
+
+    # Pregunta 7b: Si sí, detalles de años e importes
+    - kind: ConditionGroup
+      id: conditionGroup_previas
+      conditions:
+        - id: condition_siPrevias
+          condition: =init.hayAdjudicacionesPrevias == "Sí"
+          actions:
+            - kind: Question
+              id: question_detallesPrevios
+              interruptionPolicy:
+                allowInterruption: true
+              variable: init.detallesPrevios
+              prompt: "¿En qué años se realizaron y por qué importes? (Ejemplo: 2022 - 50.000€, 2023 - 65.000€)"
+              kind: TextInput
+
+            # Pregunta 7c: Verificación de umbrales acumulados
+            - kind: Question
+              id: question_umbralesVerificados
+              interruptionPolicy:
+                allowInterruption: true
+              variable: init.umbralesVerificados
+              prompt: "¿Se ha verificado que no se supera el umbral acumulado de adjudicación directa con este proveedor?"
+              kind: ChoiceInput
+              choices:
+                - value: "Sí, verificado y dentro del umbral"
+                - value: "Sí, verificado pero se supera el umbral"
+                - value: "No se ha verificado aún"
+
+            # Alerta si se supera umbral
+            - kind: ConditionGroup
+              id: conditionGroup_umbral
+              conditions:
+                - id: condition_superaUmbral
+                  condition: =init.umbralesVerificados == "Sí, verificado pero se supera el umbral"
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_alertaUmbral
+                      activity:
+                        text:
+                          - "⚠️ **ALERTA**: Se supera el umbral acumulado de adjudicación directa. Esto requerirá una justificación reforzada y posiblemente la aprobación de un nivel superior. Lo documentaré en el informe."
+                - id: condition_noVerificado
+                  condition: =init.umbralesVerificados == "No se ha verificado aún"
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_alertaNoVerificado
+                      activity:
+                        text:
+                          - "⚠️ **Recomendación**: Es importante verificar los umbrales acumulados antes de formalizar la adjudicación. Lo marcaré como pendiente en el informe."
+
+    # Pregunta 8: Negociación previa
+    - kind: Question
+      id: question_negociacionPrevia
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.hayNegociacion
+      prompt: "¿Se realizó alguna negociación previa de condiciones con el proveedor?"
+      kind: ChoiceInput
+      choices:
+        - value: "Sí"
+        - value: "No"
+
+    # Pregunta 8b: Si sí, detalles de la negociación
+    - kind: ConditionGroup
+      id: conditionGroup_negociacion
+      conditions:
+        - id: condition_siNegociacion
+          condition: =init.hayNegociacion == "Sí"
+          actions:
+            - kind: Question
+              id: question_detallesNegociacion
+              interruptionPolicy:
+                allowInterruption: true
+              variable: init.detallesNegociacion
+              prompt: "¿Qué condiciones se negociaron? (precios, plazos, SLAs, descuentos, etc.)"
+              kind: TextInput
+
+    # Pregunta 9: Informes anteriores relacionados
+    - kind: Question
+      id: question_informesAnteriores
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.hayInformesAnteriores
+      prompt: "¿Existen informes de adjudicación anteriores relacionados con esta contratación?"
+      kind: ChoiceInput
+      choices:
+        - value: "Sí"
+        - value: "No"
+
+    # Pregunta 9b: Si sí, referencia del informe anterior
+    - kind: ConditionGroup
+      id: conditionGroup_informesAnteriores
+      conditions:
+        - id: condition_siInformes
+          condition: =init.hayInformesAnteriores == "Sí"
+          actions:
+            - kind: Question
+              id: question_referenciaInformeAnterior
+              interruptionPolicy:
+                allowInterruption: true
+              variable: init.referenciaInformeAnterior
+              prompt: "¿Cuál es la referencia del informe de adjudicación anterior?"
+              kind: TextInput
+
+    # Pregunta 10: Plazo contractual
+    - kind: Question
+      id: question_plazoContractual
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.plazoContractual
+      prompt: "¿Cuál es el plazo previsto del contrato? (duración y fechas si las conoces)"
+      kind: TextInput
+
+    # Pregunta 11: Condiciones especiales
+    - kind: Question
+      id: question_condicionesEspeciales
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.condicionesEspeciales
+      prompt: "¿Hay condiciones contractuales especiales, SLAs o penalizaciones? (si no hay, escribe 'No')"
+      kind: TextInput
+
+    # Pregunta 12: Aprobador
+    - kind: Question
+      id: question_aprobador
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.aprobador
+      prompt: "¿Quién aprueba esta adjudicación? (nombre y cargo)"
+      kind: TextInput
+
+    # Resumen antes de generar
+    - kind: SendActivity
+      id: sendActivity_resumen
+      activity:
+        text:
+          - "📋 **Resumen de la información recopilada:**\n\n- **Expediente:** {init.referenciaExpediente}\n- **Área solicitante:** {init.areaSolicitante}\n- **Objeto:** {init.objetoContratacion}\n- **Proveedor:** {init.proveedorPropuesto}\n- **Importe:** {init.importeEstimado}\n- **Justificación:** {init.justificacion}\n- **Adjudicaciones previas:** {init.hayAdjudicacionesPrevias}\n- **Negociación previa:** {init.hayNegociacion}\n- **Informes anteriores:** {init.hayInformesAnteriores}\n- **Aprobador:** {init.aprobador}\n\nGenerando el informe de adjudicación directa..."
+
+    # Generar informe con IA
+    - kind: InvokeGenerativeModel
+      id: generateDirectAwardReport
+      prompt: |
+        Genera un informe de adjudicación directa profesional y completo para Mutua Madrileña con la siguiente información:
+
+        DATOS DEL EXPEDIENTE:
+        - Referencia: {init.referenciaExpediente}
+        - Área solicitante: {init.areaSolicitante}
+        - Fecha: {Today()}
+
+        OBJETO DE LA CONTRATACIÓN:
+        {init.objetoContratacion}
+
+        PROVEEDOR PROPUESTO:
+        {init.proveedorPropuesto}
+
+        IMPORTE ESTIMADO:
+        {init.importeEstimado}
+
+        JUSTIFICACIÓN DE LA ADJUDICACIÓN DIRECTA:
+        Motivo principal: {init.justificacion}
+        Detalle adicional: {init.justificacionDetalle}
+
+        HISTÓRICO DE ADJUDICACIONES PREVIAS:
+        ¿Hay adjudicaciones previas?: {init.hayAdjudicacionesPrevias}
+        Detalle años/importes: {init.detallesPrevios}
+        Verificación de umbrales: {init.umbralesVerificados}
+
+        NEGOCIACIÓN PREVIA:
+        ¿Se negoció?: {init.hayNegociacion}
+        Condiciones negociadas: {init.detallesNegociacion}
+
+        INFORMES ANTERIORES:
+        ¿Existen informes previos?: {init.hayInformesAnteriores}
+        Referencia: {init.referenciaInformeAnterior}
+
+        CONDICIONES CONTRACTUALES:
+        - Plazo: {init.plazoContractual}
+        - Condiciones especiales: {init.condicionesEspeciales}
+
+        APROBACIÓN:
+        Aprobador: {init.aprobador}
+
+        El informe debe seguir esta estructura obligatoria:
+        1. RESUMEN EJECUTIVO
+        2. DATOS DEL EXPEDIENTE
+        3. OBJETO Y ALCANCE DE LA CONTRATACIÓN
+        4. PROCEDIMIENTO: ADJUDICACIÓN DIRECTA
+           - Justificación detallada del procedimiento
+           - Marco normativo interno aplicable
+        5. PROVEEDOR PROPUESTO
+           - Datos del proveedor
+           - Capacidad y solvencia
+        6. HISTÓRICO DE CONTRATACIÓN CON EL PROVEEDOR
+           - Adjudicaciones previas (si aplica)
+           - Análisis de umbrales acumulados
+        7. NEGOCIACIÓN DE CONDICIONES (si aplica)
+        8. CONDICIONES CONTRACTUALES
+           - Importe y forma de pago
+           - Plazo y renovaciones
+           - SLAs y penalizaciones
+        9. CONCLUSIÓN Y PROPUESTA DE ADJUDICACIÓN
+        10. FIRMAS Y APROBACIONES
+        11. ANEXOS
+
+        Usa formato profesional corporativo. Incluye alertas si se detectan riesgos (umbrales superados, falta de verificación). Si algún dato no está disponible, márcalo como [PENDIENTE].
+      variable: init.informeDirecto
+
+    - kind: SendActivity
+      id: sendActivity_informeDirecto
+      activity:
+        text:
+          - "{init.informeDirecto}"
+
+    - kind: SendActivity
+      id: sendActivity_siguientesPasosDirecto
+      activity:
+        text:
+          - "📋 **Siguientes pasos para adjudicación directa:**\n1. Revisa el informe y verifica todos los datos\n2. Completa los campos marcados como [PENDIENTE]\n3. Asegúrate de que la justificación es suficiente según la normativa interna\n4. Obtén la firma del aprobador: {init.aprobador}\n5. Archiva junto con la documentación soporte\n\n¿Necesitas modificar alguna sección del informe?"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Entrevista Guiada
+  description: Entrevista guiada con preguntas condicionales para justificar y documentar adjudicaciones directas.
+schemaName: cr278_informeAdjudicacion

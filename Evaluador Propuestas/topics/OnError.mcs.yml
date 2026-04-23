@@ -1,0 +1,18 @@
+mcs.metadata:
+  componentName: On Error
+  description: Gestión de errores del agente.
+
+kind: AdaptiveDialog
+modelDescription: Maneja errores inesperados durante la conversación.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnError
+    id: errorTrigger
+    actions:
+      - kind: SendActivity
+        id: errorMessage
+        activity:
+          text:
+            - "Ha ocurrido un error inesperado. Por favor, intenta reformular tu solicitud o vuelve a intentarlo en unos momentos.\n\nSi el problema persiste, contacta con el equipo de soporte técnico de Mutua Madrileña."
+            - "Lo siento, se ha producido un error. Voy a intentar recuperarme. ¿Puedes repetir tu última solicitud?"

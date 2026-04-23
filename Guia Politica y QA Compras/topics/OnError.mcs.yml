@@ -1,0 +1,40 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.OnError
+  description: Manejo de errores del sistema con telemetría.
+
+kind: AdaptiveDialog
+modelDescription: Captura y gestiona errores del sistema, registra telemetría y proporciona un mensaje amigable al usuario.
+
+beginDialog:
+  kind: OnError
+  id: main
+
+  actions:
+    - kind: SetVariable
+      id: setErrorInfo
+      variable: Topic.ErrorMessage
+      value: =turn.activity.text
+
+    - kind: TraceActivity
+      id: logError
+      name: ErrorTrace
+      value: =Topic.ErrorMessage
+      label: "Error en Guía de Política y Q&A de Compras"
+      valueType: string
+
+    - kind: SendActivity
+      id: sendErrorMessage
+      activity:
+        text: "⚠️ Ha ocurrido un error inesperado al procesar tu consulta. No te preocupes, estamos registrando el incidente para solucionarlo.\n\nPor favor, intenta reformular tu pregunta o, si el problema persiste, contacta con **licitaciones.ia@mutua.es**."
+
+    - kind: TraceActivity
+      id: telemetry
+      name: AgentErrorTelemetry
+      value: |
+        {
+          "component": "cr278_guiaPoliticaYQaCompras",
+          "error": "{Topic.ErrorMessage}",
+          "timestamp": "{utcNow()}"
+        }
+      label: "Telemetría de error"
+      valueType: string

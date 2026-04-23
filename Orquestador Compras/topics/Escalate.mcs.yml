@@ -1,0 +1,28 @@
+kind: AdaptiveDialog
+modelDescription: Escala la conversación al equipo humano de Dirección de Compras cuando el agente no puede resolver la consulta.
+autoEndConversation: true
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Hablar con una persona
+      - Necesito ayuda humana
+      - Quiero hablar con alguien
+      - Escalar
+      - Contactar con compras
+      - Hablar con el equipo de compras
+      - No me estás ayudando
+      - Necesito soporte
+  actions:
+    - kind: SendActivity
+      id: sendActivity_escalate
+      activity:
+        text: |
+          Entiendo que necesitas asistencia adicional. Voy a conectarte con el equipo de **Dirección de Compras** de Mutua Madrileña.
+
+          📧 **Email**: licitaciones.ia@mutua.es
+          📋 **Referencia**: Incluye el número de expediente o licitación si lo tienes disponible.
+
+          El equipo se pondrá en contacto contigo lo antes posible. ¿Hay algo más en lo que pueda ayudarte mientras tanto?

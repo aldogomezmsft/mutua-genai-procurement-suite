@@ -1,0 +1,29 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.Goodbye
+  description: Responde cuando el usuario se despide.
+
+kind: AdaptiveDialog
+modelDescription: Maneja despedidas del usuario y cierra la conversación de forma amigable.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Goodbye
+  triggerQueries:
+    - Adiós
+    - Hasta luego
+    - Nos vemos
+    - Chao
+    - Bye
+    - Hasta pronto
+    - Me voy
+    - Eso es todo
+
+  actions:
+    - kind: SendActivity
+      id: sendGoodbye
+      activity:
+        text: "¡Hasta luego! 👋 Si necesitas algo más sobre política de compras o gestión de Q&A, no dudes en volver. ¡Que tengas un buen día!"
+
+    - kind: EndConversation
+      id: endConversation

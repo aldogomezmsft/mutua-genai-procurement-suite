@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Responde a expresiones de agradecimiento del usuario.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ThankYou
+  triggerQueries:
+    - gracias
+    - muchas gracias
+    - te lo agradezco
+    - genial gracias
+    - perfecto gracias
+    - muy amable
+    - mil gracias
+  actions:
+    - kind: SendActivity
+      id: sendThankYouResponse
+      activity:
+        text: "¡De nada! 😊 Ha sido un placer ayudarte con el proceso de licitación. Si necesitas algo más relacionado con pliegos o bases, no dudes en preguntar."
+schemaName: cr278_rfpFactory

@@ -1,0 +1,204 @@
+kind: AdaptiveDialog
+modelDescription: Flujo guiado principal para la creación de un nuevo documento de licitación (pliego/bases) completo.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: CrearLicitacion
+  triggerQueries:
+    - crear licitación
+    - nuevo pliego
+    - bases de licitación
+    - crear RFP
+    - documento de bases
+    - nuevo concurso
+    - proceso de compras
+    - nueva licitación
+    - elaborar pliego
+    - preparar bases
+  actions:
+    - kind: SendActivity
+      id: sendIntro
+      activity:
+        text: "¡Perfecto! Vamos a crear un nuevo pliego de licitación. Te haré algunas preguntas para generar un documento completo y alineado con los estándares de Mutua Madrileña. 📄"
+
+    # Paso 1: Objeto de la licitación
+    - kind: Question
+      id: askObjeto
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "**1/5 — Objeto de la licitación**\n\n¿Cuál es el objeto de la licitación? Describe brevemente qué servicio o producto se desea contratar."
+      variable: Topic.ObjetoLicitacion
+      entity:
+        kind: PrebuiltEntity
+        entityName: Open
+
+    # Paso 2: Rango presupuestario
+    - kind: Question
+      id: askPresupuesto
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "**2/5 — Rango presupuestario**\n\n¿Cuál es el rango presupuestario estimado para esta licitación?"
+      variable: Topic.RangoPresupuestario
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "< 50.000€"
+            synonyms:
+              - menos de 50000
+              - menor de 50k
+              - hasta 50000
+          - value: "50.000€ - 200.000€"
+            synonyms:
+              - entre 50 y 200
+              - 50k a 200k
+              - de 50000 a 200000
+          - value: "200.000€ - 1M€"
+            synonyms:
+              - entre 200 y un millón
+              - 200k a 1M
+              - de 200000 a 1000000
+          - value: "> 1M€"
+            synonyms:
+              - más de un millón
+              - mayor de 1M
+              - superior a 1000000
+
+    # Paso 3: Fecha objetivo
+    - kind: Question
+      id: askFechaObjetivo
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "**3/5 — Calendario**\n\n¿Cuál es la fecha objetivo para la adjudicación del contrato? (Ejemplo: junio 2026, Q3 2026, etc.)"
+      variable: Topic.FechaObjetivo
+      entity:
+        kind: PrebuiltEntity
+        entityName: Open
+
+    # Paso 4: Tipo de servicio
+    - kind: Question
+      id: askTipoServicio
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "**4/5 — Tipo de servicio**\n\n¿Qué tipo de servicio o suministro es?"
+      variable: Topic.TipoServicio
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "Servicio TIC"
+            synonyms:
+              - tecnología
+              - TI
+              - informática
+              - tecnológico
+              - software
+          - value: "Consultoría"
+            synonyms:
+              - asesoría
+              - consultoría estratégica
+              - consulting
+          - value: "Suministro"
+            synonyms:
+              - compra de material
+              - aprovisionamiento
+              - suministros
+          - value: "Obra civil"
+            synonyms:
+              - construcción
+              - reforma
+              - obra
+          - value: "Servicios profesionales"
+            synonyms:
+              - servicios
+              - outsourcing
+              - externalización
+          - value: "Otro"
+            synonyms:
+              - otro tipo
+              - diferente
+              - ninguna de las anteriores
+
+    # Paso 5: Requisitos adicionales
+    - kind: Question
+      id: askRequisitosAdicionales
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "**5/5 — Requisitos específicos**\n\n¿Hay algún requisito técnico, funcional o normativo específico que deba incluirse? (Escribe 'no' si no hay requisitos adicionales)"
+      variable: Topic.RequisitosAdicionales
+      entity:
+        kind: PrebuiltEntity
+        entityName: Open
+
+    # Resumen y confirmación
+    - kind: SendActivity
+      id: sendResumen
+      activity:
+        text: "📋 **Resumen de la licitación:**\n\n- **Objeto:** {Topic.ObjetoLicitacion}\n- **Presupuesto:** {Topic.RangoPresupuestario}\n- **Fecha objetivo adjudicación:** {Topic.FechaObjetivo}\n- **Tipo de servicio:** {Topic.TipoServicio}\n- **Requisitos adicionales:** {Topic.RequisitosAdicionales}"
+
+    - kind: Question
+      id: askConfirmacion
+      interruptionPolicy:
+        allowInterruption: false
+      prompt: "¿Es correcto? ¿Procedo a generar el borrador del pliego?"
+      variable: Topic.ConfirmarGeneracion
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "Sí, generar"
+            synonyms:
+              - sí
+              - si
+              - correcto
+              - adelante
+              - genera
+              - procede
+          - value: "No, modificar"
+            synonyms:
+              - no
+              - modificar
+              - cambiar
+              - corregir
+
+    - kind: ConditionGroup
+      id: checkConfirmacion
+      conditions:
+        - id: confirmedGenerate
+          condition: =Topic.ConfirmarGeneracion = "Sí, generar"
+          actions:
+            - kind: SendActivity
+              id: sendGenerando
+              activity:
+                text: "Perfecto, voy a generar el borrador del pliego con las siguientes secciones:\n\n1. 📌 Bloque general (objetivo, alcance, interlocución, calendario, presentación, confidencialidad)\n2. 🔭 Contexto y visión de la solución\n3. ⚙️ Requisitos funcionales\n4. 🖥️ Requisitos técnicos\n5. ⚖️ Gobierno, riesgo y cumplimiento (RGPD, AI Act, DORA)\n6. 🚀 Modelo de despliegue (piloto → evaluación → escalado)\n7. 🤝 Modelo operativo del proveedor\n8. 📊 Criterios de evaluación\n9. 📁 Contenido requerido de las propuestas (Sobres A, B, C)\n10. ⚠️ Riesgos y cumplimiento contractual\n\nGenerando el documento... ⏳"
+
+            - kind: SearchAndSummarizeContent
+              id: generateBloque1
+              userMessage: "Genera la sección 'Bloque general' de un pliego de licitación para Mutua Madrileña con los siguientes datos: Objeto: {Topic.ObjetoLicitacion}. Presupuesto: {Topic.RangoPresupuestario}. Fecha adjudicación: {Topic.FechaObjetivo}. Tipo servicio: {Topic.TipoServicio}. Incluye: objetivo, alcance, interlocución (buzón: licitaciones.ia@mutua.es), calendario del proceso, formato de presentación (Sobres A/B/C), cláusula de confidencialidad. Referencia: MUT-RFP-{Year(Today())}-{Topic.TipoServicio}-001."
+              additionalInstructions: "Genera un documento formal en español con formato de pliego de licitación corporativo. Usa numeración jerárquica. Redacción imperativa para requisitos."
+
+            - kind: SearchAndSummarizeContent
+              id: generateBloque2
+              userMessage: "Genera las secciones 'Contexto y visión', 'Requisitos funcionales' y 'Requisitos técnicos' para un pliego de licitación de {Topic.TipoServicio}. Objeto: {Topic.ObjetoLicitacion}. Requisitos adicionales: {Topic.RequisitosAdicionales}. Incluye: drivers del proyecto, visión funcional, principios rectores, requisitos de arquitectura, integración, identidad/seguridad, rendimiento y observabilidad."
+              additionalInstructions: "Genera un documento formal en español. Incluye tablas donde sea apropiado. Usa 'El proveedor deberá...' para requisitos."
+
+            - kind: SearchAndSummarizeContent
+              id: generateBloque3
+              userMessage: "Genera las secciones 'Gobierno, riesgo y cumplimiento', 'Modelo de despliegue' y 'Modelo operativo del proveedor' para un pliego de licitación de Mutua Madrileña. Tipo servicio: {Topic.TipoServicio}. Principios no negociables: datos no se usan para entrenar modelos, aislamiento completo de tenant, logging/trazabilidad/auditoría completos, RGPD/LOPDGDD, AI Act readiness, DORA si aplica, supervisión humana para decisiones que afecten a clientes. Enfoque progresivo: piloto controlado → evaluación → escalado."
+              additionalInstructions: "Genera un documento formal en español. Cita marcos normativos específicos. Enfatiza el enfoque prudente y progresivo de Mutua."
+
+            - kind: SearchAndSummarizeContent
+              id: generateBloque4
+              userMessage: "Genera las secciones 'Criterios de evaluación', 'Contenido requerido de las propuestas (Sobres A, B, C)' y 'Riesgos y cumplimiento contractual' para un pliego de licitación de Mutua Madrileña. Presupuesto: {Topic.RangoPresupuestario}. Tipo servicio: {Topic.TipoServicio}. Incluye: ponderación técnica vs económica, criterios objetivos/subjetivos, matriz de evaluación, contenido de cada sobre, matriz de riesgos, penalizaciones y cláusulas de salida."
+              additionalInstructions: "Genera un documento formal en español. Usa tablas para criterios de evaluación y matriz de riesgos. Incluye ponderaciones numéricas."
+
+            - kind: SendActivity
+              id: sendCompletado
+              activity:
+                text: "✅ **Borrador del pliego completado.**\n\nEl documento ha sido generado con las 10 secciones estándar. Te recomiendo:\n\n1. Revisar cada sección y ajustar los detalles específicos.\n2. Validar los plazos del calendario con la Dirección de Compras.\n3. Confirmar los criterios de evaluación con los stakeholders.\n\n¿Quieres que revise o modifique alguna sección en particular?"
+
+        - id: modifyData
+          condition: =Topic.ConfirmarGeneracion = "No, modificar"
+          actions:
+            - kind: SendActivity
+              id: sendModify
+              activity:
+                text: "Sin problema. ¿Qué dato quieres modificar? Puedes indicarme:\n- Objeto de la licitación\n- Presupuesto\n- Fecha objetivo\n- Tipo de servicio\n- Requisitos adicionales"
+schemaName: cr278_rfpFactory

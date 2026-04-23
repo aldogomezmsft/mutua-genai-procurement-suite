@@ -1,0 +1,18 @@
+kind: AdaptiveDialog
+modelDescription: Respuesta a agradecimientos del usuario.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: ThankYou
+    actions:
+      - kind: SendActivity
+        id: sendActivity_thankyou
+        activity:
+          text:
+            - "¡De nada! 😊 Me alegra poder ayudar con el seguimiento del piloto. Si necesitas más métricas, informes o análisis, aquí estaré."
+            - "¡Encantado de ayudar! 📈 Recuerda que puedes volver cuando necesites consultar KPIs, generar informes o evaluar el progreso del piloto."
+inputType: text
+schemaName: cr278_pilotoValorTracker

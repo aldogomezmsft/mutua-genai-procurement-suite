@@ -1,0 +1,12 @@
+mcs.metadata:
+  componentName: Settings
+  description: Configuración del agente Piloto Valor Tracker.
+kind: ComponentExportSettings
+schemaName: cr278_pilotoValorTracker
+language: 1034
+aISettings:
+  allowAIModeration: true
+  allowAIRespondToUser: true
+  allowBoostTopics: true
+  allowGenerativeAnswers: true
+  allowGenerativeOrchestration: true

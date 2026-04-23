@@ -1,0 +1,22 @@
+kind: AdaptiveDialog
+modelDescription: Responde a despedidas del usuario y cierra la conversación de forma profesional.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Goodbye
+  actions:
+    - kind: SendActivity
+      id: sendActivity_goodbye
+      activity:
+        text:
+          - "¡Hasta luego! Recuerda que puedo ayudarte con cualquier informe de adjudicación en el futuro. 📄"
+          - "¡Adiós! Si necesitas generar o revisar otro informe de adjudicación, aquí estaré."
+          - "¡Hasta pronto! No dudes en volver cuando necesites preparar un informe de adjudicación."
+    - kind: EndConversation
+      id: endConversation
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Goodbye
+  description: Despedida y cierre de conversación.
+schemaName: cr278_informeAdjudicacion

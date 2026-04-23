@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Escala la conversación a un agente humano cuando el usuario lo solicita o el agente no puede resolver la consulta.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Escalate
+  actions:
+    - kind: SendActivity
+      id: sendActivity_escalate
+      activity:
+        text:
+          - "Entiendo que necesitas hablar con un especialista. Voy a transferirte al equipo de Compras de Mutua Madrileña para que te asistan con el informe de adjudicación.\n\nMientras tanto, asegúrate de tener a mano:\n- La referencia del expediente\n- Los resultados de la evaluación (si aplica)\n- La documentación del proveedor"
+    - kind: HandOffToAgent
+      id: handOff
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Escalate
+  description: Escalado a agente humano del equipo de Compras.
+schemaName: cr278_informeAdjudicacion

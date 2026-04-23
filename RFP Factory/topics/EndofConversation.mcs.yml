@@ -1,0 +1,51 @@
+kind: AdaptiveDialog
+modelDescription: Finalización de la conversación con encuesta de satisfacción.
+beginDialog:
+  kind: OnEndOfConversation
+  id: main
+  actions:
+    - kind: Question
+      id: askSatisfaction
+      interruptionPolicy:
+        allowInterruption: false
+      prompt: "Antes de terminar, ¿cómo valorarías esta sesión de trabajo?"
+      variable: Topic.SatisfactionScore
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "5"
+            synonyms:
+              - Excelente
+              - Muy satisfecho
+          - value: "4"
+            synonyms:
+              - Bueno
+              - Satisfecho
+          - value: "3"
+            synonyms:
+              - Normal
+              - Aceptable
+          - value: "2"
+            synonyms:
+              - Mejorable
+              - Poco satisfecho
+          - value: "1"
+            synonyms:
+              - Malo
+              - Insatisfecho
+    - kind: Question
+      id: askFeedback
+      interruptionPolicy:
+        allowInterruption: false
+      prompt: "¿Tienes algún comentario o sugerencia para mejorar? (Escribe 'no' para omitir)"
+      variable: Topic.Feedback
+      entity:
+        kind: PrebuiltEntity
+        entityName: Open
+    - kind: SendActivity
+      id: sendThankYou
+      activity:
+        text: "¡Gracias por tu valoración! 🙏 Tu feedback nos ayuda a mejorar el proceso de creación de pliegos. ¡Hasta pronto!"
+    - kind: EndConversation
+      id: endConversation
+schemaName: cr278_rfpFactory

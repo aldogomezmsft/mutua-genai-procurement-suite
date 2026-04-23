@@ -1,0 +1,27 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.Greeting
+  description: Responde a saludos del usuario en español.
+
+kind: AdaptiveDialog
+modelDescription: Responde a saludos comunes del usuario en español e inglés.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Greeting
+  triggerQueries:
+    - Hola
+    - Buenos días
+    - Buenas tardes
+    - Buenas noches
+    - Hey
+    - Hi
+    - Qué tal
+    - Buenas
+    - Saludos
+
+  actions:
+    - kind: SendActivity
+      id: sendGreeting
+      activity:
+        text: "¡Hola! 👋 ¿En qué puedo ayudarte hoy con la política de compras o la gestión de Q&A de licitaciones?"

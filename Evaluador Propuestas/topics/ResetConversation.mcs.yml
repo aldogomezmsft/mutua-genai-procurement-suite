@@ -1,0 +1,43 @@
+mcs.metadata:
+  componentName: Reset Conversation
+  description: Reinicio de la conversación actual.
+
+kind: AdaptiveDialog
+modelDescription: Permite al usuario reiniciar la conversación descartando el contexto actual.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: resetTrigger
+    intent: ResetConversation
+    actions:
+      - kind: SendActivity
+        id: resetMessage
+        activity:
+          text: "Voy a reiniciar la conversación. ⚠️ Se perderán los datos de evaluación no guardados. ¿Estás seguro?"
+      - kind: Question
+        id: confirmReset
+        text: "¿Confirmas el reinicio?"
+        variable: confirmResetVar
+        choices:
+          - Sí, reiniciar
+          - No, continuar
+      - kind: ConditionGroup
+        id: checkResetConfirmation
+        conditions:
+          - id: confirmedReset
+            condition: "=confirmResetVar = 'Sí, reiniciar'"
+            actions:
+              - kind: SendActivity
+                id: resetConfirmed
+                activity:
+                  text: "Conversación reiniciada. ¿En qué puedo ayudarte?"
+              - kind: ResetConversation
+                id: resetAction
+          - id: cancelledReset
+            condition: "=confirmResetVar = 'No, continuar'"
+            actions:
+              - kind: SendActivity
+                id: resetCancelled
+                activity:
+                  text: "Perfecto, continuamos donde estábamos. ¿Qué necesitas?"

@@ -1,0 +1,18 @@
+mcs.metadata:
+  componentName: Search
+  description: Búsqueda en las fuentes de conocimiento del agente.
+
+kind: AdaptiveDialog
+modelDescription: Busca información relevante en las plantillas de evaluación y documentación de scoring.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: searchTrigger
+    intent: Search
+    actions:
+      - kind: SearchAndSummarize
+        id: searchAction
+        activity:
+          text: "Buscando en la documentación de evaluación y plantillas de scoring..."
+        noResultsMessage: "No he encontrado información relevante en las fuentes de conocimiento. ¿Puedes proporcionar más detalles sobre lo que buscas?"

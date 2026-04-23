@@ -1,0 +1,234 @@
+kind: AdaptiveDialog
+modelDescription: Permite generar o revisar secciones individuales de un pliego de licitación existente.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: GenerarSecciones
+  triggerQueries:
+    - sección del pliego
+    - requisitos técnicos
+    - criterios evaluación
+    - calendario licitación
+    - gobierno y riesgo
+    - modelo despliegue
+    - revisar sección
+    - modificar sección
+    - bloque general
+    - requisitos funcionales
+    - modelo operativo
+    - contenido propuestas
+    - riesgos contractuales
+    - cumplimiento normativo
+  actions:
+    - kind: SendActivity
+      id: sendIntro
+      activity:
+        text: "Entendido, vamos a trabajar en una sección específica del pliego. 📝"
+
+    - kind: Question
+      id: askSeccion
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "¿Qué sección deseas generar o revisar?"
+      variable: Topic.SeccionSeleccionada
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "Bloque general"
+            synonyms:
+              - objetivo
+              - alcance
+              - calendario
+              - confidencialidad
+              - interlocución
+              - bloque 1
+          - value: "Contexto y visión"
+            synonyms:
+              - drivers
+              - visión funcional
+              - principios rectores
+              - bloque 2
+          - value: "Requisitos funcionales"
+            synonyms:
+              - funcionales
+              - funcionalidades
+              - UX
+              - bloque 3
+          - value: "Requisitos técnicos"
+            synonyms:
+              - técnicos
+              - arquitectura
+              - integración
+              - seguridad
+              - rendimiento
+              - bloque 4
+          - value: "Gobierno, riesgo y cumplimiento"
+            synonyms:
+              - GRC
+              - gobierno
+              - RGPD
+              - AI Act
+              - DORA
+              - normativo
+              - bloque 5
+          - value: "Modelo de despliegue"
+            synonyms:
+              - despliegue
+              - piloto
+              - escalado
+              - bloque 6
+          - value: "Modelo operativo"
+            synonyms:
+              - operativo
+              - SLAs
+              - proveedor
+              - bloque 7
+          - value: "Criterios de evaluación"
+            synonyms:
+              - evaluación
+              - ponderación
+              - criterios
+              - puntuación
+              - bloque 8
+          - value: "Contenido propuestas"
+            synonyms:
+              - sobres
+              - sobre A
+              - sobre B
+              - sobre C
+              - propuestas
+              - bloque 9
+          - value: "Riesgos y cumplimiento contractual"
+            synonyms:
+              - riesgos
+              - penalizaciones
+              - contractual
+              - cláusulas
+              - bloque 10
+
+    - kind: Question
+      id: askAccion
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "¿Qué quieres hacer con esta sección?"
+      variable: Topic.AccionSeccion
+      entity:
+        kind: EmbeddedChoice
+        choices:
+          - value: "Generar desde cero"
+            synonyms:
+              - crear
+              - nueva
+              - generar
+              - escribir
+          - value: "Revisar borrador existente"
+            synonyms:
+              - revisar
+              - mejorar
+              - corregir
+              - ajustar
+          - value: "Añadir contenido"
+            synonyms:
+              - añadir
+              - ampliar
+              - complementar
+              - agregar
+
+    - kind: Question
+      id: askContexto
+      interruptionPolicy:
+        allowInterruption: true
+      prompt: "Proporciona el contexto necesario para esta sección. ¿Cuál es el objeto de la licitación y qué detalles específicos debo tener en cuenta?"
+      variable: Topic.ContextoSeccion
+      entity:
+        kind: PrebuiltEntity
+        entityName: Open
+
+    - kind: ConditionGroup
+      id: routeBySection
+      conditions:
+        - id: bloqueGeneral
+          condition: =Topic.SeccionSeleccionada = "Bloque general"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateBloqueGeneral
+              userMessage: "Genera o revisa la sección 'Bloque general' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye: objetivo, alcance, interlocución (licitaciones.ia@mutua.es), calendario, formato presentación (Sobres A/B/C), confidencialidad."
+              additionalInstructions: "Documento formal en español. Numeración jerárquica. Formato corporativo de Mutua Madrileña."
+
+        - id: contextoVision
+          condition: =Topic.SeccionSeleccionada = "Contexto y visión"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateContexto
+              userMessage: "Genera o revisa la sección 'Contexto y visión de la solución' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye: drivers del proyecto, visión funcional, principios rectores."
+              additionalInstructions: "Documento formal en español. Alinea con el enfoque prudente y progresivo de Mutua."
+
+        - id: reqFuncionales
+          condition: =Topic.SeccionSeleccionada = "Requisitos funcionales"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateReqFunc
+              userMessage: "Genera o revisa la sección 'Requisitos funcionales' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye requisitos de: consulta info interna, generación contenido, tareas conocimiento, UX."
+              additionalInstructions: "Documento formal en español. Usa 'El proveedor deberá...' para cada requisito. Tablas donde sea apropiado."
+
+        - id: reqTecnicos
+          condition: =Topic.SeccionSeleccionada = "Requisitos técnicos"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateReqTec
+              userMessage: "Genera o revisa la sección 'Requisitos técnicos' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye: arquitectura, integración, identidad/seguridad, rendimiento, observabilidad."
+              additionalInstructions: "Documento formal en español. Incluye requisitos específicos de seguridad: aislamiento de tenant, logging completo, trazabilidad."
+
+        - id: grc
+          condition: =Topic.SeccionSeleccionada = "Gobierno, riesgo y cumplimiento"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateGRC
+              userMessage: "Genera o revisa la sección 'Gobierno, riesgo y cumplimiento' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Principios no negociables: datos no se usan para entrenar modelos, aislamiento tenant, logging/trazabilidad/auditoría, RGPD/LOPDGDD, AI Act, DORA, supervisión humana."
+              additionalInstructions: "Documento formal en español. Cita normativas específicas. Sé exhaustivo en requisitos regulatorios."
+
+        - id: modeloDespliegue
+          condition: =Topic.SeccionSeleccionada = "Modelo de despliegue"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateDespliegue
+              userMessage: "Genera o revisa la sección 'Modelo de despliegue' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Enfoque obligatorio: piloto controlado → evaluación → escalado progresivo. No despliegue masivo inmediato."
+              additionalInstructions: "Documento formal en español. Enfatiza el enfoque prudente y progresivo. Incluye fases claras con criterios de paso entre ellas."
+
+        - id: modeloOperativo
+          condition: =Topic.SeccionSeleccionada = "Modelo operativo"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateOperativo
+              userMessage: "Genera o revisa la sección 'Modelo operativo del proveedor' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye: SLAs esperados, equipo mínimo requerido, gobernanza del servicio."
+              additionalInstructions: "Documento formal en español. Incluye tablas de SLAs. Define roles mínimos del equipo del proveedor."
+
+        - id: criteriosEval
+          condition: =Topic.SeccionSeleccionada = "Criterios de evaluación"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateCriterios
+              userMessage: "Genera o revisa la sección 'Criterios de evaluación' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye: ponderación técnica vs económica, criterios objetivos y subjetivos, matriz de evaluación."
+              additionalInstructions: "Documento formal en español. Usa tablas con ponderaciones numéricas. Asegura que los criterios sean medibles y objetivos."
+
+        - id: contenidoPropuestas
+          condition: =Topic.SeccionSeleccionada = "Contenido propuestas"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateContenido
+              userMessage: "Genera o revisa la sección 'Contenido requerido de las propuestas' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Detalla el contenido de: Sobre A (documentación administrativa), Sobre B (propuesta técnica), Sobre C (propuesta económica)."
+              additionalInstructions: "Documento formal en español. Lista detallada de documentos requeridos en cada sobre."
+
+        - id: riesgosContractuales
+          condition: =Topic.SeccionSeleccionada = "Riesgos y cumplimiento contractual"
+          actions:
+            - kind: SearchAndSummarizeContent
+              id: generateRiesgos
+              userMessage: "Genera o revisa la sección 'Riesgos y cumplimiento contractual' de un pliego de licitación de Mutua Madrileña. Acción: {Topic.AccionSeccion}. Contexto: {Topic.ContextoSeccion}. Incluye: matriz de riesgos, penalizaciones, cláusulas de salida."
+              additionalInstructions: "Documento formal en español. Usa tabla para matriz de riesgos con probabilidad e impacto. Define penalizaciones claras."
+
+    - kind: SendActivity
+      id: sendNextSteps
+      activity:
+        text: "✅ Sección **{Topic.SeccionSeleccionada}** completada.\n\n¿Deseas trabajar en otra sección o necesitas ajustar algo de lo generado?"
+schemaName: cr278_rfpFactory

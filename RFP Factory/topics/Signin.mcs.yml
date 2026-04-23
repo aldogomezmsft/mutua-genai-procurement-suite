@@ -1,0 +1,29 @@
+kind: AdaptiveDialog
+modelDescription: Flujo de autenticación para el agente RFP Factory.
+beginDialog:
+  kind: OnSignIn
+  id: main
+  actions:
+    - kind: ConditionGroup
+      id: checkAuthStatus
+      conditions:
+        - id: authenticated
+          condition: =System.User.IsAuthenticated
+          actions:
+            - kind: SendActivity
+              id: sendAuthSuccess
+              activity:
+                text: "✅ Autenticación exitosa. Bienvenido/a, {System.User.DisplayName}. Ya puedes empezar a trabajar con los pliegos de licitación."
+        - id: notAuthenticated
+          condition: =!System.User.IsAuthenticated
+          actions:
+            - kind: SendActivity
+              id: sendAuthRequired
+              activity:
+                text: "Para acceder a RFP Factory necesitas autenticarte con tu cuenta corporativa de Mutua Madrileña. Por favor, inicia sesión para continuar."
+            - kind: SignInCard
+              id: signInCard
+              connectionName: MutuaEntraID
+              title: Iniciar sesión con cuenta corporativa
+              text: Autenticación requerida para acceder a las plantillas y herramientas de licitación.
+schemaName: cr278_rfpFactory

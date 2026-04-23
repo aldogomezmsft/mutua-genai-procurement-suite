@@ -1,0 +1,26 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.ThankYou
+  description: Responde cuando el usuario da las gracias.
+
+kind: AdaptiveDialog
+modelDescription: Maneja expresiones de agradecimiento del usuario.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ThankYou
+  triggerQueries:
+    - Gracias
+    - Muchas gracias
+    - Te lo agradezco
+    - Genial, gracias
+    - Perfecto, gracias
+    - Mil gracias
+    - Thank you
+    - Thanks
+
+  actions:
+    - kind: SendActivity
+      id: sendYoureWelcome
+      activity:
+        text: "¡De nada! 😊 Si tienes más preguntas sobre la política de compras o necesitas gestionar Q&A de alguna licitación, aquí estoy para ayudarte."

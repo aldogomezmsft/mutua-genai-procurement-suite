@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Busca en las fuentes de conocimiento configuradas para responder consultas sobre histórico de adjudicaciones, plantillas e informes anteriores.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Search
+  actions:
+    - kind: SearchAndSummarize
+      id: searchAndSummarize
+      searchSources:
+        - kind: KnowledgeSourceReference
+          componentName: Histórico Adjudicaciones Mutua
+      noResultsMessage: "No he encontrado información relevante en el histórico de adjudicaciones. ¿Podrías proporcionar más detalles sobre lo que buscas, como la referencia del expediente o el nombre del proveedor?"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Search
+  description: Búsqueda en fuentes de conocimiento de adjudicaciones.
+schemaName: cr278_informeAdjudicacion

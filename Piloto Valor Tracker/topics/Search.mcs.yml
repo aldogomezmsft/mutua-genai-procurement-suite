@@ -1,0 +1,17 @@
+kind: AdaptiveDialog
+modelDescription: Búsqueda en fuentes de conocimiento cuando no se encuentra un topic específico.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: -2
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: Search
+    actions:
+      - kind: SearchAndSummarizeContent
+        id: searchAndSummarize
+        moderationLevel: Medium
+        topicName: Search
+        noResultsMessage: "No he encontrado información específica sobre eso en la documentación del piloto. ¿Podrías reformular tu pregunta o indicarme más detalles?"
+inputType: text
+schemaName: cr278_pilotoValorTracker

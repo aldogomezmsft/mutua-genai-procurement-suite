@@ -1,0 +1,47 @@
+kind: AdaptiveDialog
+modelDescription: Manejo de errores del sistema con registro de telemetría.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnError
+  id: main
+  actions:
+    - kind: SetVariable
+      id: setVariable_errorTimestamp
+      variable: Topic.ErrorTimestamp
+      value: =utcNow()
+    - kind: TraceActivity
+      id: traceActivity_error
+      text: "Error en Orquestador Compras"
+      label: OC_ERROR
+      valueType: string
+      value: =concat("Error: ", System.Error.Message, " | Timestamp: ", Topic.ErrorTimestamp, " | Activity: ", System.Activity.Id)
+    - kind: SendActivity
+      id: sendActivity_error
+      activity:
+        text: "Lo siento, ha ocurrido un error inesperado. El incidente ha sido registrado automáticamente para su revisión."
+      activityVariations:
+        - "Disculpa, algo no ha funcionado correctamente. Hemos registrado el problema. ¿Podrías intentarlo de nuevo?"
+        - "Se ha producido un error técnico. El equipo ha sido notificado. Por favor, intenta reformular tu solicitud o contacta con licitaciones.ia@mutua.es si el problema persiste."
+    - kind: ConditionGroup
+      id: conditionGroup_retry
+      conditions:
+        - id: condition_canRetry
+          condition: =Topic.ErrorRetryCount < 2
+          actions:
+            - kind: SetVariable
+              id: setVariable_incrementRetry
+              variable: Topic.ErrorRetryCount
+              value: =Topic.ErrorRetryCount + 1
+            - kind: SendActivity
+              id: sendActivity_retryPrompt
+              activity:
+                text: "¿Quieres intentarlo de nuevo?"
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_maxRetries
+          activity:
+            text: "Se han producido varios errores consecutivos. Voy a conectarte con el equipo de soporte."
+        - kind: BeginDialog
+          id: beginDialog_escalateOnError
+          dialog: cr278_orquestadorCompras.topic.Escalate

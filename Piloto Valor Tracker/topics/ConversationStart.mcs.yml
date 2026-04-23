@@ -1,0 +1,18 @@
+kind: AdaptiveDialog
+modelDescription: Mensaje de inicio de conversación con el Piloto Valor Tracker.
+autoEndConversation: true
+defaultResultProperty: Topic.SendActivity
+priority: -1
+triggers:
+  - kind: OnConversationStart
+    id: main
+    actions:
+      - kind: SendActivity
+        id: sendActivity_greeting
+        activity:
+          text:
+            - "¡Hola! Soy el **Piloto & Valor Tracker** 📈\n\nTu asistente para el seguimiento del piloto de IA Generativa en Mutua Madrileña. Puedo ayudarte con:\n\n- 📊 **Definir KPIs** para cada fase del piloto\n- 👥 **Monitorizar adopción** y uso de la solución\n- 💰 **Medir el valor** generado (ahorro de tiempo, calidad, productividad)\n- 📋 **Generar informes** de progreso para el comité\n- 🚀 **Evaluar el escalado** a la siguiente fase\n\n¿En qué puedo ayudarte hoy?"
+            - "¡Bienvenido/a! Soy el **Piloto & Valor Tracker** 📈\n\nEstoy aquí para ayudarte a rastrear y evaluar el piloto de IA Generativa. Puedo:\n\n- Definir y monitorizar **KPIs de adopción y valor**\n- Generar **informes de progreso** adaptados a tu audiencia\n- Evaluar si estamos listos para **escalar a la siguiente fase**\n\n¿Qué necesitas?"
+            - "¡Hola! Soy tu **Piloto & Valor Tracker** 📈\n\nAquí para asegurar que el piloto de IA Generativa avanza con datos y evidencia. Pregúntame sobre métricas de adopción, valor generado, informes de progreso o criterios de escalado.\n\n¿Por dónde empezamos?"
+inputType: text
+schemaName: cr278_pilotoValorTracker

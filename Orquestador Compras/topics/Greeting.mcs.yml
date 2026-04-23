@@ -1,0 +1,26 @@
+kind: AdaptiveDialog
+modelDescription: Responde a saludos del usuario.
+autoEndConversation: true
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Hola
+      - Buenos días
+      - Buenas tardes
+      - Buenas noches
+      - Hey
+      - Hi
+      - Hello
+      - Qué tal
+      - Saludos
+  actions:
+    - kind: SendActivity
+      id: sendActivity_greeting
+      activity:
+        text: "¡Hola! 👋 Soy el Orquestador de Compras de Mutua Madrileña. Estoy aquí para ayudarte con cualquier consulta sobre el proceso de compras. ¿En qué puedo asistirte?"
+      activityVariations:
+        - "¡Buenos días! ¿En qué puedo ayudarte hoy con el proceso de compras?"
+        - "¡Hola! Bienvenido/a al asistente de Compras de Mutua. ¿Qué necesitas?"

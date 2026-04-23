@@ -1,0 +1,13 @@
+kind: AdaptiveDialog
+modelDescription: Desambiguación cuando coinciden múltiples temas con la solicitud del usuario.
+beginDialog:
+  kind: OnMultipleTopicsMatched
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendDisambiguation
+      activity:
+        text: "He encontrado varias opciones que podrían coincidir con tu solicitud. ¿Cuál de estas se ajusta mejor a lo que necesitas?"
+    - kind: DisambiguateTopics
+      id: disambiguate
+schemaName: cr278_rfpFactory

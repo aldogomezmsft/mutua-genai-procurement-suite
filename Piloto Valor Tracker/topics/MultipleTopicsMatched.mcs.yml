@@ -1,0 +1,16 @@
+kind: AdaptiveDialog
+modelDescription: Manejo cuando múltiples topics coinciden con la intención del usuario.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: -1
+triggers:
+  - kind: OnMultipleTopicsMatched
+    id: main
+    actions:
+      - kind: SendActivity
+        id: sendActivity_multiple
+        activity:
+          text:
+            - "He encontrado varias opciones que podrían corresponder a tu consulta. ¿Podrías ser más específico? Por ejemplo:\n\n- ¿Quieres **definir KPIs** para una fase del piloto?\n- ¿Necesitas un **informe de progreso**?\n- ¿Quieres consultar **métricas de adopción** o **valor generado**?\n- ¿Evaluar la **readiness de escalado**?"
+inputType: text
+schemaName: cr278_pilotoValorTracker

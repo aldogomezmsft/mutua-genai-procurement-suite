@@ -1,0 +1,19 @@
+mcs.metadata:
+  componentName: Start Over
+  description: Permite al usuario empezar de nuevo la evaluación.
+
+kind: AdaptiveDialog
+modelDescription: Reinicia el proceso de evaluación desde el principio.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: startOverTrigger
+    intent: StartOver
+    actions:
+      - kind: SendActivity
+        id: startOverMessage
+        activity:
+          text:
+            - "Sin problema, empezamos de nuevo. ¿Qué propuesta quieres evaluar?"
+            - "De acuerdo, reiniciamos. ¿Con qué evaluación quieres comenzar?"

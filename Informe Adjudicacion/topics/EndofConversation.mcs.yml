@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Gestiona el final de la conversación con un mensaje de despedida profesional.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: EndofConversation
+  actions:
+    - kind: SendActivity
+      id: sendActivity_end
+      activity:
+        text:
+          - "Gracias por usar el asistente de Informes de Adjudicación. Si necesitas modificar el informe o generar uno nuevo, no dudes en volver. ¡Hasta pronto! 📄"
+    - kind: EndConversation
+      id: endConversation
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: End of Conversation
+  description: Finalización de la conversación.
+schemaName: cr278_informeAdjudicacion

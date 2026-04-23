@@ -1,0 +1,23 @@
+kind: AdaptiveDialog
+modelDescription: Maneja el inicio de sesión del usuario para autenticación integrada.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnSignIn
+  id: main
+  actions:
+    - kind: ConditionGroup
+      id: conditionGroup_signInStatus
+      conditions:
+        - id: condition_signInSuccess
+          condition: =System.User.IsAuthenticated
+          actions:
+            - kind: SendActivity
+              id: sendActivity_signInSuccess
+              activity:
+                text: "¡Perfecto! Te has autenticado correctamente. Ahora tienes acceso completo al asistente de Compras de Mutua Madrileña. ¿En qué puedo ayudarte?"
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_signInFailure
+          activity:
+            text: "No se ha podido completar la autenticación. Por favor, inténtalo de nuevo. Si el problema persiste, contacta con el equipo de soporte IT."

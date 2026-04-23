@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Despedida del usuario al finalizar la interacción.
+autoEndConversation: true
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: Goodbye
+    actions:
+      - kind: SendActivity
+        id: sendActivity_goodbye
+        activity:
+          text:
+            - "¡Hasta luego! 👋 Recuerda que puedes volver en cualquier momento para consultar el estado del piloto o generar informes. ¡Que vaya bien!"
+            - "¡Adiós! 📈 No olvides revisar las métricas del piloto regularmente. ¡Hasta la próxima!"
+      - kind: EndConversation
+        id: endConversation
+inputType: text
+schemaName: cr278_pilotoValorTracker

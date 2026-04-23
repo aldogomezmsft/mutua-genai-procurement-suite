@@ -1,0 +1,7 @@
+mcs.metadata:
+  componentName: Documentación Compras Mutua
+  description: Documentación corporativa de Compras de Mutua Madrileña incluyendo políticas, normativa, plantillas y procedimientos.
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointSearchSource
+  site: https://microsofteur.sharepoint.com/sites/MutuaCompras

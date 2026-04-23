@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Reinicio de la conversación con el Piloto Valor Tracker.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: ResetConversation
+    actions:
+      - kind: SendActivity
+        id: sendActivity_reset
+        activity:
+          text:
+            - "He reiniciado la conversación. Todos los datos de la sesión anterior se han borrado.\n\n¿En qué puedo ayudarte ahora con el seguimiento del piloto?"
+      - kind: ClearConversation
+        id: clearConversation
+inputType: text
+schemaName: cr278_pilotoValorTracker

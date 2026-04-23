@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Se ejecuta al inicio de cada conversación. Da la bienvenida al usuario y presenta las capacidades del agente de informes de adjudicación.
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendActivity_welcome
+      activity:
+        text:
+          - "¡Hola! Soy el generador de Informes de Adjudicación 📄\n\nPuedo ayudarte a:\n- Generar informes de adjudicación para licitaciones competitivas\n- Preparar informes de adjudicación directa con entrevista guiada\n- Revisar y mejorar borradores de informes existentes\n- Consultar histórico de adjudicaciones\n\n¿Qué necesitas hoy?"
+          - "¡Bienvenido al asistente de Informes de Adjudicación! 📄\n\nEstoy aquí para ayudarte con:\n- Generación de informes de adjudicación competitiva\n- Informes de adjudicación directa (modo entrevista guiada)\n- Revisión de borradores contra el formato corporativo\n- Consulta de adjudicaciones anteriores\n\n¿En qué puedo asistirte?"
+          - "¡Hola! Soy tu asistente para Informes de Adjudicación de Mutua Madrileña 📄\n\nMis funciones principales:\n- Crear informes de adjudicación estandarizados\n- Guiarte en adjudicaciones directas con preguntas condicionales\n- Verificar que tu informe cumple el formato corporativo\n- Acceder al histórico de adjudicaciones\n\n¿Cómo te ayudo?"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Conversation Start
+  description: Mensaje de bienvenida al iniciar la conversación.
+schemaName: cr278_informeAdjudicacion

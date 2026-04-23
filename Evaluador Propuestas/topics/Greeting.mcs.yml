@@ -1,0 +1,20 @@
+mcs.metadata:
+  componentName: Greeting
+  description: Respuesta a saludos del usuario.
+
+kind: AdaptiveDialog
+modelDescription: Gestiona los saludos del usuario y responde de forma amable.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: greetingTrigger
+    intent: Greeting
+    actions:
+      - kind: SendActivity
+        id: greetingResponse
+        activity:
+          text:
+            - "¡Hola! 📊 ¿En qué puedo ayudarte con la evaluación de propuestas?"
+            - "¡Buenos días! ¿Necesitas evaluar alguna propuesta o consultar el estado del scoring?"
+            - "¡Hola! Estoy listo para ayudarte con la evaluación. ¿Qué necesitas?"

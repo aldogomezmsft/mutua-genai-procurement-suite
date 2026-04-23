@@ -1,0 +1,29 @@
+kind: AdaptiveDialog
+modelDescription: Mensaje de bienvenida cuando se inicia una nueva conversación con el Orquestador de Compras.
+autoEndConversation: true
+defaultLocale: es-es
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendActivity_welcome
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            body:
+              - type: TextBlock
+                text: "¡Hola! Soy el **Orquestador de Compras** de Mutua Madrileña 🎯"
+                weight: Bolder
+                size: Medium
+                wrap: true
+              - type: TextBlock
+                text: "Puedo ayudarte con todo el ciclo de compras: desde consultar la normativa hasta hacer seguimiento del piloto de IA Generativa."
+                wrap: true
+              - type: TextBlock
+                text: "¿En qué puedo ayudarte hoy?"
+                wrap: true
+                spacing: Medium
+      activityVariations:
+        - "¡Bienvenido/a al asistente de Compras de Mutua! Tengo acceso a 5 agentes especializados para **política**, **licitación**, **evaluación**, **adjudicación** y **seguimiento**. ¿Qué necesitas?"
+        - "Hola, soy tu asistente para el proceso de compras. Puedo orientarte hacia el agente adecuado según lo que necesites. ¿Cómo puedo ayudarte hoy?"

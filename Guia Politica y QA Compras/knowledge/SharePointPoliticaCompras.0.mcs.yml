@@ -1,0 +1,9 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.knowledge.SharePointPoliticaCompras
+  description: Documentación sobre la política interna de compras, normativa, umbrales y procedimientos de Mutua Madrileña.
+
+kind: KnowledgeSourceConfiguration
+
+source:
+  kind: SharePointSearchSource
+  site: https://microsofteur.sharepoint.com/sites/MutuaCompras

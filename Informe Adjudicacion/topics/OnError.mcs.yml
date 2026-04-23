@@ -1,0 +1,17 @@
+kind: AdaptiveDialog
+modelDescription: Gestiona errores inesperados durante la conversación y ofrece alternativas al usuario.
+beginDialog:
+  kind: OnError
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendActivity_error
+      activity:
+        text:
+          - "Ha ocurrido un error inesperado. Disculpa las molestias.\n\nPuedes intentar:\n- Reformular tu consulta\n- Iniciar una nueva conversación\n- Contactar al equipo de Compras directamente\n\nSi el error persiste, por favor escala al equipo de soporte."
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: On Error
+  description: Gestión de errores inesperados.
+schemaName: cr278_informeAdjudicacion

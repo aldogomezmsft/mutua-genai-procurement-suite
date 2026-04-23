@@ -1,0 +1,7 @@
+mcs.metadata:
+  componentName: Histórico Adjudicaciones Mutua
+  description: Informes de adjudicación históricos, plantillas de informes y documentación del proceso de adjudicación de Mutua Madrileña.
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointSearchSource
+  site: https://microsofteur.sharepoint.com/sites/MutuaCompras

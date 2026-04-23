@@ -1,0 +1,25 @@
+kind: AdaptiveDialog
+modelDescription: Responde a expresiones de agradecimiento del usuario.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Gracias
+      - Muchas gracias
+      - Te lo agradezco
+      - Genial, gracias
+      - Perfecto, gracias
+      - Mil gracias
+      - Thank you
+      - Thanks
+  actions:
+    - kind: SendActivity
+      id: sendActivity_thankYou
+      activity:
+        text: "¡De nada! Me alegro de haber podido ayudarte. Si necesitas algo más sobre el proceso de compras, no dudes en preguntar. 😊"
+      activityVariations:
+        - "¡Gracias a ti! Estoy aquí para lo que necesites. ¿Hay algo más en lo que pueda asistirte?"
+        - "¡Es un placer! Recuerda que puedes volver cuando quieras para consultas sobre compras, licitaciones o seguimiento del piloto."

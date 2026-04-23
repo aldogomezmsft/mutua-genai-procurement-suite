@@ -1,0 +1,23 @@
+kind: AdaptiveDialog
+modelDescription: Despedida del usuario al finalizar la sesión.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Goodbye
+  triggerQueries:
+    - adiós
+    - hasta luego
+    - nos vemos
+    - chao
+    - hasta pronto
+    - me voy
+    - bye
+    - hasta la próxima
+  actions:
+    - kind: SendActivity
+      id: sendGoodbye
+      activity:
+        text: "¡Hasta pronto! 👋 Recuerda que estoy disponible siempre que necesites crear o revisar un pliego de licitación. ¡Buena suerte con el proceso de contratación!"
+    - kind: EndConversation
+      id: endConversation
+schemaName: cr278_rfpFactory

@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Escalado a un agente humano cuando el bot no puede resolver la consulta.
+autoEndConversation: true
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: Escalate
+    actions:
+      - kind: SendActivity
+        id: sendActivity_escalate
+        activity:
+          text:
+            - "Entiendo que necesitas hablar con alguien del equipo. Voy a transferirte a un especialista del equipo de gestión del piloto.\n\nMientras tanto, puedes contactar directamente al equipo en el canal de Teams del proyecto o enviar un correo a piloto-genai@mutua.es."
+      - kind: TransferConversation
+        id: transferConversation
+inputType: text
+schemaName: cr278_pilotoValorTracker

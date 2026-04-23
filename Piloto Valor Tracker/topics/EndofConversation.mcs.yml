@@ -1,0 +1,19 @@
+kind: AdaptiveDialog
+modelDescription: Finalización de la conversación con el Piloto Valor Tracker.
+autoEndConversation: true
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: EndofConversation
+    actions:
+      - kind: SendActivity
+        id: sendActivity_end
+        activity:
+          text:
+            - "¡Gracias por usar el Piloto & Valor Tracker! 📈 Si necesitas más información sobre métricas o informes del piloto, no dudes en volver. ¡Hasta pronto!"
+      - kind: EndConversation
+        id: endConversation
+inputType: text
+schemaName: cr278_pilotoValorTracker

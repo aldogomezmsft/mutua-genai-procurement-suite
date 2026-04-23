@@ -1,0 +1,18 @@
+kind: AdaptiveDialog
+modelDescription: Gestiona el proceso de autenticación del usuario cuando se requiere acceso a recursos protegidos.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Signin
+  actions:
+    - kind: SendActivity
+      id: sendActivity_signin
+      activity:
+        text:
+          - "Para acceder al histórico de adjudicaciones y las plantillas corporativas, necesito verificar tu identidad. Por favor, inicia sesión con tu cuenta corporativa de Mutua Madrileña."
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Signin
+  description: Gestión de autenticación del usuario.
+schemaName: cr278_informeAdjudicacion

@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Responde a saludos del usuario en español.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Greeting
+  triggerQueries:
+    - hola
+    - buenos días
+    - buenas tardes
+    - buenas noches
+    - qué tal
+    - hey
+    - saludos
+  actions:
+    - kind: SendActivity
+      id: sendGreeting
+      activity:
+        text: "¡Hola! 👋 Soy RFP Factory, tu asistente para la creación de pliegos y bases de licitación de Mutua Madrileña. ¿En qué puedo ayudarte hoy?"
+schemaName: cr278_rfpFactory

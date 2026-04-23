@@ -1,0 +1,14 @@
+kind: AdaptiveDialog
+modelDescription: Desambiguación cuando múltiples temas coinciden con la intención del usuario.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnMultipleTopicsMatched
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendActivity_disambiguation
+      activity:
+        text: "He encontrado varias opciones que podrían encajar con tu solicitud. ¿Cuál de las siguientes se ajusta mejor a lo que necesitas?"
+    - kind: UserChoices
+      id: userChoices_topics

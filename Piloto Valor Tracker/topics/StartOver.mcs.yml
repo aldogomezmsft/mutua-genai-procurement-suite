@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Reinicio del flujo actual cuando el usuario quiere empezar de nuevo.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: 0
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: StartOver
+    actions:
+      - kind: SendActivity
+        id: sendActivity_startover
+        activity:
+          text:
+            - "Sin problema, empecemos de nuevo. ¿Qué necesitas?\n\n- 📊 Definir KPIs del piloto\n- 📈 Consultar métricas de adopción o valor\n- 📋 Generar un informe de progreso\n- 🚀 Evaluar readiness de escalado"
+      - kind: GotoAction
+        id: gotoConversationStart
+        actionId: ConversationStart
+inputType: text
+schemaName: cr278_pilotoValorTracker

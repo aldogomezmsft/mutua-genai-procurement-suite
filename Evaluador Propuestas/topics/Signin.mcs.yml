@@ -1,0 +1,21 @@
+mcs.metadata:
+  componentName: Sign In
+  description: Autenticación del usuario en el agente.
+
+kind: AdaptiveDialog
+modelDescription: Gestiona la autenticación del usuario para acceder a funciones protegidas del evaluador.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: signinTrigger
+    intent: Signin
+    actions:
+      - kind: SendActivity
+        id: signinMessage
+        activity:
+          text: "Para acceder a las plantillas de evaluación y datos de proveedores, necesitas autenticarte con tu cuenta corporativa de Mutua Madrileña."
+      - kind: OAuthPrompt
+        id: oauthAction
+        connectionName: MutuaAzureAD
+        text: "Por favor, inicia sesión con tu cuenta de Microsoft."

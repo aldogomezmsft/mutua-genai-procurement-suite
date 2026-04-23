@@ -1,0 +1,45 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.ConversationStart
+  description: Mensaje de bienvenida al iniciar la conversación.
+
+kind: AdaptiveDialog
+modelDescription: Mensaje de bienvenida cuando el usuario inicia una nueva conversación con el agente de Política de Compras.
+
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendWelcome
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            body:
+              - type: TextBlock
+                text: "¡Hola! Soy tu guía de Política de Compras de Mutua Madrileña 🛡️📣"
+                weight: Bolder
+                size: Medium
+              - type: TextBlock
+                text: "Puedo ayudarte con la normativa interna de compras y gestionar las preguntas de los licitadores. ¿Qué necesitas?"
+                wrap: true
+        text: |
+          ¡Hola! Soy tu guía de Política de Compras de Mutua Madrileña 🛡️📣
+          Puedo ayudarte con la normativa interna de compras y gestionar las preguntas de los licitadores. ¿Qué necesitas?
+
+    - kind: ConditionGroup
+      id: welcomeVariant
+      conditions:
+        - id: variant2
+          condition: =rand() > 0.66
+          actions:
+            - kind: SendActivity
+              id: sendWelcome2
+              activity:
+                text: "Bienvenido/a al asistente de Política y Q&A de Compras. Puedo orientarte sobre procedimientos, umbrales y normativa, o ayudarte a gestionar las preguntas de una licitación."
+        - id: variant3
+          condition: =rand() > 0.33
+          actions:
+            - kind: SendActivity
+              id: sendWelcome3
+              activity:
+                text: "Hola, estoy aquí para ayudarte con la política de compras de Mutua. También puedo preparar las respuestas a preguntas de proveedores. ¿En qué puedo asistirte?"

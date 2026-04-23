@@ -1,0 +1,171 @@
+mcs.metadata:
+  componentName: Generar Scorecard
+  description: Genera el ranking comparativo y scorecard final de todas las propuestas evaluadas.
+
+kind: AdaptiveDialog
+modelDescription: Crea un ranking comparativo entre todos los proveedores evaluados con puntuaciones ponderadas y recomendación final.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnRecognizedIntent
+    id: generarScorecardTrigger
+    intent: GenerarScorecard
+    triggerPhrases:
+      - scorecard
+      - ranking
+      - comparar propuestas
+      - resumen evaluación
+      - ranking final
+      - nota final
+      - comparativa proveedores
+      - tabla de puntuaciones
+      - resultado evaluación
+      - clasificación proveedores
+      - resumen scoring
+
+    actions:
+      # Paso 1: Verificar datos disponibles
+      - kind: SendActivity
+        id: checkData
+        activity:
+          text: "🏆 **Generación de Ranking Comparativo**\n\nVoy a compilar las evaluaciones realizadas para generar el ranking final.\n\n¿Cuántos proveedores han sido evaluados y cuáles son sus nombres?"
+
+      - kind: Question
+        id: askVendors
+        text: "Por favor, indica los nombres de los proveedores evaluados (separados por comas):"
+        variable: vendorList
+        entity: StringEntity
+
+      # Paso 2: Solicitar puntuaciones si no están en contexto
+      - kind: Question
+        id: askScores
+        text: "Para cada proveedor, necesito las puntuaciones por criterio.\n\n¿Ya tienes las puntuaciones o necesitas que las busque en las evaluaciones anteriores?\n\nSi las tienes, por favor proporciónalas en este formato por cada proveedor:\n- Proveedor: [nombre]\n- Tecnología (40%): XX/100\n- Gobierno (25%): XX/100\n- Implantación (20%): XX/100\n- Económica (15%): XX/100"
+        variable: scoresData
+        entity: StringEntity
+
+      # Paso 3: Generar ranking
+      - kind: GenerativeAnswer
+        id: generateRanking
+        prompt: |
+          Genera el RANKING COMPARATIVO FINAL de las propuestas evaluadas para el RFP MUT-RFP-2026-GENAI-001.
+
+          Proveedores: {vendorList}
+          Puntuaciones: {scoresData}
+
+          Genera el ranking con el siguiente formato:
+
+          🏆 **RANKING FINAL — RFP MUT-RFP-2026-GENAI-001**
+          📅 Fecha de generación: {Today()}
+
+          ## Tabla Comparativa
+
+          | Rank | Proveedor | Tecnología (40%) | Gobierno (25%) | Implantación (20%) | Económica (15%) | TOTAL | Estado |
+          |------|-----------|-----------------|----------------|--------------------|-----------------| ------|--------|
+          | 1 | [nombre] | XX (XX pond.) | XX (XX pond.) | XX (XX pond.) | XX (XX pond.) | XX/100 | ✅ |
+
+          Notas:
+          - "Estado" indica ✅ si supera la nota de corte técnica (50) o ❌ si no la supera
+          - Los proveedores que no superan la nota de corte aparecen al final marcados con ❌
+          - La puntuación ponderada = puntuación × peso del criterio
+
+          ## Análisis Comparativo
+
+          Para cada criterio, indica:
+          - Qué proveedor destaca y por qué
+          - Diferencias significativas entre proveedores
+          - Puntos de atención
+
+          ## Proveedores Excluidos (si aplica)
+
+          Lista de proveedores que no superan la nota de corte técnica (50) con las razones.
+
+          ## Recomendación Final
+
+          Basándote en las puntuaciones:
+          1. **Recomendación principal**: [Proveedor recomendado y justificación]
+          2. **Alternativa**: [Segundo proveedor y justificación]
+          3. **Próximos pasos sugeridos**: [Acciones recomendadas antes de la adjudicación]
+
+          ## Caveats y Disclaimer
+
+          - Las puntuaciones son una herramienta de apoyo a la decisión, no la decisión final
+          - El comité de evaluación debe validar las puntuaciones y argumentaciones
+          - Aspectos cualitativos no capturados en el scoring deben considerarse adicionalmente
+        variable: rankingResult
+
+      # Paso 4: Presentar ranking
+      - kind: SendActivity
+        id: showRanking
+        activity:
+          text: "{rankingResult}"
+
+      # Paso 5: Opciones post-ranking
+      - kind: Question
+        id: postRankingOptions
+        text: "\n---\n¿Qué deseas hacer ahora?"
+        variable: nextAction
+        choices:
+          - Exportar ranking para Excel
+          - Revisar argumentaciones de un proveedor
+          - Ajustar puntuaciones
+          - Evaluar un nuevo proveedor
+          - Finalizar
+
+      - kind: ConditionGroup
+        id: handleNextAction
+        conditions:
+          - id: exportExcel
+            condition: "=nextAction = 'Exportar ranking para Excel'"
+            actions:
+              - kind: GenerativeAnswer
+                id: exportFormat
+                prompt: |
+                  Genera los datos del ranking en formato tabular listo para copiar a Excel.
+
+                  Ranking: {rankingResult}
+
+                  Formato:
+                  - Separado por tabuladores
+                  - Primera fila: encabezados
+                  - Incluir todas las columnas del ranking
+                  - Incluir una segunda tabla con las argumentaciones resumidas
+
+                  El usuario podrá copiar y pegar directamente en las celdas amarillas de la plantilla Excel de evaluación de Mutua Madrileña.
+                variable: excelExport
+              - kind: SendActivity
+                id: showExport
+                activity:
+                  text: "📋 **Datos listos para Excel:**\n\n{excelExport}\n\n💡 Copia y pega estos datos en las celdas amarillas de la plantilla de evaluación."
+
+          - id: reviewArguments
+            condition: "=nextAction = 'Revisar argumentaciones de un proveedor'"
+            actions:
+              - kind: SendActivity
+                id: askWhichVendor
+                activity:
+                  text: "¿De qué proveedor deseas revisar las argumentaciones?"
+
+          - id: adjustScores
+            condition: "=nextAction = 'Ajustar puntuaciones'"
+            actions:
+              - kind: SendActivity
+                id: askAdjustment
+                activity:
+                  text: "Indica qué proveedor y criterio deseas ajustar, junto con la nueva puntuación y justificación."
+
+          - id: newVendor
+            condition: "=nextAction = 'Evaluar un nuevo proveedor'"
+            actions:
+              - kind: RedirectToTopic
+                id: redirectToEvaluar
+                topicName: cr278_evaluadorPropuestas.EvaluarPropuesta
+
+          - id: finalize
+            condition: "=nextAction = 'Finalizar'"
+            actions:
+              - kind: SendActivity
+                id: finalMessage
+                activity:
+                  text: "✅ **Evaluación completada**\n\nRecuerda:\n- Guardar las puntuaciones en la plantilla Excel oficial\n- Enviar el informe al comité de evaluación para su validación\n- Documentar cualquier ajuste posterior\n\n¡Gracias por usar el Evaluador de Propuestas! 📊"
+              - kind: EndConversation
+                id: endEvaluation

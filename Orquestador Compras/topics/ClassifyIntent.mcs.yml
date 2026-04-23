@@ -1,0 +1,155 @@
+kind: AdaptiveDialog
+modelDescription: >
+  Tema principal de clasificación de intención y enrutamiento. Identifica la necesidad del usuario
+  relacionada con el proceso de compras y lo dirige al sub-agente especializado correspondiente.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - licitación
+      - pliego
+      - pliego de condiciones
+      - bases de licitación
+      - RFP
+      - request for proposal
+      - crear documento de licitación
+      - necesito un pliego
+      - evaluar propuestas
+      - evaluar ofertas
+      - evaluación técnica
+      - evaluación económica
+      - scoring de proveedores
+      - ranking de propuestas
+      - comparar ofertas
+      - propuesta técnica
+      - propuesta económica
+      - adjudicación
+      - informe de adjudicación
+      - adjudicación directa
+      - adjudicar contrato
+      - justificación de adjudicación
+      - piloto
+      - seguimiento del piloto
+      - métricas de adopción
+      - KPIs
+      - estado del piloto
+      - ROI del piloto
+      - valor generado
+      - dashboard de piloto
+      - política de compras
+      - normativa de compras
+      - normativa interna
+      - procedimiento de compras
+      - preguntas frecuentes
+      - Q&A de licitación
+      - dudas sobre el proceso
+      - requisitos legales
+      - compliance
+      - umbrales de aprobación
+      - preguntas de proveedores
+      - criterios de evaluación
+      - matriz de evaluación
+      - proceso de compras
+      - compras
+      - procurement
+  actions:
+    - kind: SetVariable
+      id: setVariable_userIntent
+      variable: Topic.UserMessage
+      value: =System.LastMessage.Text
+
+    # Route to Política & Q&A
+    - kind: ConditionGroup
+      id: conditionGroup_routing
+      conditions:
+        - id: condition_politica
+          condition: =or(contains(toLower(Topic.UserMessage), 'normativa'), contains(toLower(Topic.UserMessage), 'política'), contains(toLower(Topic.UserMessage), 'politica'), contains(toLower(Topic.UserMessage), 'q&a'), contains(toLower(Topic.UserMessage), 'preguntas'), contains(toLower(Topic.UserMessage), 'compliance'), contains(toLower(Topic.UserMessage), 'umbral'), contains(toLower(Topic.UserMessage), 'requisitos legales'), contains(toLower(Topic.UserMessage), 'procedimiento'))
+          actions:
+            - kind: SendActivity
+              id: sendActivity_routePolitica
+              activity:
+                text: |
+                  📋 **Enrutando a: Guía de Política & Q&A de Compras**
+
+                  He identificado que tu consulta está relacionada con normativa, políticas o preguntas sobre el proceso de compras. Te derivo al agente especializado en **Política y Q&A de Compras**.
+
+                  🔄 *Conectando con el agente "Guía de Política & Q&A de Compras"...*
+
+        - id: condition_rfp
+          condition: =or(contains(toLower(Topic.UserMessage), 'pliego'), contains(toLower(Topic.UserMessage), 'licitación'), contains(toLower(Topic.UserMessage), 'licitacion'), contains(toLower(Topic.UserMessage), 'rfp'), contains(toLower(Topic.UserMessage), 'bases'), contains(toLower(Topic.UserMessage), 'crear documento'), contains(toLower(Topic.UserMessage), 'redactar'))
+          actions:
+            - kind: SendActivity
+              id: sendActivity_routeRFP
+              activity:
+                text: |
+                  📝 **Enrutando a: RFP Factory**
+
+                  He identificado que necesitas crear o trabajar con documentos de licitación. Te derivo al agente especializado en **generación de pliegos y RFPs**.
+
+                  🔄 *Conectando con el agente "RFP Factory"...*
+
+        - id: condition_evaluador
+          condition: =or(contains(toLower(Topic.UserMessage), 'evaluar'), contains(toLower(Topic.UserMessage), 'evaluación'), contains(toLower(Topic.UserMessage), 'evaluacion'), contains(toLower(Topic.UserMessage), 'scoring'), contains(toLower(Topic.UserMessage), 'ranking'), contains(toLower(Topic.UserMessage), 'comparar'), contains(toLower(Topic.UserMessage), 'propuesta'), contains(toLower(Topic.UserMessage), 'ofertas'), contains(toLower(Topic.UserMessage), 'matriz'))
+          actions:
+            - kind: SendActivity
+              id: sendActivity_routeEvaluador
+              activity:
+                text: |
+                  📊 **Enrutando a: Evaluador de Propuestas**
+
+                  He identificado que quieres evaluar o comparar propuestas recibidas. Te derivo al agente especializado en **evaluación y scoring de proveedores**.
+
+                  🔄 *Conectando con el agente "Evaluador de Propuestas"...*
+
+        - id: condition_adjudicacion
+          condition: =or(contains(toLower(Topic.UserMessage), 'adjudicación'), contains(toLower(Topic.UserMessage), 'adjudicacion'), contains(toLower(Topic.UserMessage), 'adjudicar'), contains(toLower(Topic.UserMessage), 'informe de adjudicación'), contains(toLower(Topic.UserMessage), 'justificación'))
+          actions:
+            - kind: SendActivity
+              id: sendActivity_routeAdjudicacion
+              activity:
+                text: |
+                  📄 **Enrutando a: Informe de Adjudicación**
+
+                  He identificado que necesitas generar documentación de adjudicación. Te derivo al agente especializado en **informes y justificación de adjudicación**.
+
+                  🔄 *Conectando con el agente "Informe de Adjudicación"...*
+
+        - id: condition_piloto
+          condition: =or(contains(toLower(Topic.UserMessage), 'piloto'), contains(toLower(Topic.UserMessage), 'métricas'), contains(toLower(Topic.UserMessage), 'metricas'), contains(toLower(Topic.UserMessage), 'kpi'), contains(toLower(Topic.UserMessage), 'adopción'), contains(toLower(Topic.UserMessage), 'adopcion'), contains(toLower(Topic.UserMessage), 'roi'), contains(toLower(Topic.UserMessage), 'dashboard'), contains(toLower(Topic.UserMessage), 'seguimiento'))
+          actions:
+            - kind: SendActivity
+              id: sendActivity_routePiloto
+              activity:
+                text: |
+                  📈 **Enrutando a: Piloto & Valor Tracker**
+
+                  He identificado que tu consulta está relacionada con el seguimiento del piloto o métricas de valor. Te derivo al agente especializado en **tracking del piloto y KPIs**.
+
+                  🔄 *Conectando con el agente "Piloto & Valor Tracker"...*
+
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_askClarification
+          activity:
+            text: |
+              No he podido determinar con certeza a qué área se refiere tu consulta. Tengo 5 agentes especializados:
+
+              1️⃣ **Política & Q&A** — Normativa, procedimientos, preguntas frecuentes
+              2️⃣ **RFP Factory** — Crear pliegos y documentos de licitación
+              3️⃣ **Evaluador de Propuestas** — Evaluar y puntuar ofertas recibidas
+              4️⃣ **Informe de Adjudicación** — Generar informes de adjudicación
+              5️⃣ **Piloto & Valor Tracker** — Métricas, KPIs y seguimiento del piloto
+
+              ¿Cuál de estos se ajusta mejor a lo que necesitas?
+        - kind: Question
+          id: question_selectAgent
+          interruptionPolicy:
+            allowInterruption: true
+          variable: Topic.SelectedAgent
+          prompt: "Por favor, indica el número (1-5) o describe brevemente lo que necesitas."
+          entity:
+            kind: EPrebuiltEntities
+            entityType: StringPrebuiltEntity

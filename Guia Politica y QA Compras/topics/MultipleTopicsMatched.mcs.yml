@@ -1,0 +1,19 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.MultipleTopicsMatched
+  description: Desambiguación cuando se detectan múltiples temas coincidentes.
+
+kind: AdaptiveDialog
+modelDescription: Cuando se detectan múltiples temas que coinciden con la consulta del usuario, solicita aclaración para seleccionar el tema correcto.
+
+beginDialog:
+  kind: OnMultipleTopicsMatched
+  id: main
+
+  actions:
+    - kind: SendActivity
+      id: sendDisambiguation
+      activity:
+        text: "He encontrado varias opciones que podrían responder tu consulta. ¿Podrías indicarme cuál de las siguientes se ajusta mejor a lo que necesitas?"
+
+    - kind: DisambiguateTopics
+      id: disambiguate

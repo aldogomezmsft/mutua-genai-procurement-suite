@@ -1,0 +1,35 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras
+  description: Configuración del agente Guía de Política y Q&A de Compras.
+
+kind: ComponentExportData
+schemaName: cr278_guiaPoliticaYQaCompras
+
+components:
+  - schemaName: cr278_guiaPoliticaYQaCompras
+    parameters:
+      Language: 1034
+      SchemaName: cr278_guiaPoliticaYQaCompras
+      DisplayName: Guía de Política y Q&A de Compras
+      Description: Agente especializado en normativa interna de Compras y gestión de Q&A de licitaciones de Mutua Madrileña.
+      SupportedLanguages:
+        - 1034
+
+      AISettings:
+        useModelKnowledge: true
+        isFileAnalysisEnabled: true
+        isSemanticSearchEnabled: true
+        GenerativeActionsEnabled: true
+        IsGenerativeOrchestrationEnabled: true
+
+      ConversationSettings:
+        emptyAgentInteractionMessage: "Lo siento, no tengo información suficiente para responder. ¿Podrías reformular tu pregunta o proporcionar más contexto?"
+        interactionFailureMessage: "Ha ocurrido un error al procesar tu consulta. Por favor, inténtalo de nuevo."
+        redirection: false
+
+      Greeting:
+        isEnabled: true
+
+      Authentication:
+        kind: MicrosoftEntraId
+        requiresSignIn: false

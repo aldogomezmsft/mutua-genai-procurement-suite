@@ -1,0 +1,40 @@
+kind: AdaptiveDialog
+modelDescription: Mensaje de bienvenida cuando el usuario inicia una conversación con RFP Factory.
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendWelcome
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            body:
+              - type: TextBlock
+                text: "¡Hola! Soy **RFP Factory** 🧾"
+                weight: Bolder
+                size: Large
+              - type: TextBlock
+                text: "Tu asistente especializado en la creación de documentos de licitación (pliegos y bases) para Mutua Madrileña."
+                wrap: true
+              - type: TextBlock
+                text: "Puedo ayudarte a:"
+                wrap: true
+                spacing: Medium
+              - type: TextBlock
+                text: "📄 Crear un nuevo pliego de licitación completo\n📋 Definir secciones específicas (requisitos técnicos, criterios de evaluación...)\n📅 Proponer calendarios de proceso\n✅ Revisar borradores existentes\n⚖️ Asegurar cumplimiento normativo (RGPD, AI Act, DORA)"
+                wrap: true
+              - type: TextBlock
+                text: "¿En qué puedo ayudarte hoy?"
+                wrap: true
+                spacing: Medium
+                weight: Bolder
+    - kind: SendActivity
+      id: sendWelcomeVariant2
+      activity:
+        text: "Si es tu primera vez, te recomiendo empezar con **\"Necesito crear un nuevo pliego de licitación\"** y te guiaré paso a paso por todo el proceso."
+    - kind: SendActivity
+      id: sendWelcomeVariant3
+      activity:
+        text: "También puedo ayudarte a revisar un borrador existente o a trabajar en secciones específicas del pliego. Tú decides por dónde empezamos. 🚀"
+schemaName: cr278_rfpFactory

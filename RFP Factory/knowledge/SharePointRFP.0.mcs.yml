@@ -1,0 +1,7 @@
+mcs.metadata:
+  componentName: Plantillas RFP Mutua
+  description: Plantillas y documentos de referencia para la creación de pliegos y bases de licitación de Mutua Madrileña.
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointSearchSource
+  site: https://microsofteur.sharepoint.com/sites/MutuaCompras

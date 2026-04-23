@@ -1,0 +1,18 @@
+mcs.metadata:
+  componentName: Fallback
+  description: Respuesta cuando no se reconoce la intención del usuario.
+
+kind: AdaptiveDialog
+modelDescription: Respuesta por defecto cuando el agente no entiende la solicitud del usuario.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnUnknownIntent
+    id: fallbackTrigger
+    actions:
+      - kind: SendActivity
+        id: fallbackResponse
+        activity:
+          text:
+            - "No he entendido bien tu solicitud. Puedo ayudarte con:\n\n📋 **Evaluar** una propuesta técnica o económica\n📊 **Comparar** puntuaciones entre proveedores\n📝 **Argumentar** una puntuación específica\n🏆 **Generar** el ranking final\n\n¿Podrías reformular tu pregunta?"
+            - "Disculpa, no he podido interpretar tu solicitud. Mis funciones principales son:\n\n- Evaluar propuestas contra los criterios del RFP\n- Puntuar subcriterios con argumentación\n- Comparar proveedores y generar rankings\n\n¿Puedes indicarme qué necesitas?"

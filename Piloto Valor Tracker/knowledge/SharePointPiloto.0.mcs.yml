@@ -1,0 +1,7 @@
+mcs.metadata:
+  componentName: Documentación Piloto IA Mutua
+  description: Documentación del piloto de IA Generativa de Mutua Madrileña, métricas de adopción, informes de progreso y KPIs.
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointSearchSource
+  site: https://microsofteur.sharepoint.com/sites/MutuaCompras

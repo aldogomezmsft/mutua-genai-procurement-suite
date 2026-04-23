@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Reinicia la conversación borrando todas las variables de sesión.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Reiniciar conversación
+      - Empezar de cero
+      - Borrar conversación
+      - Reset
+  actions:
+    - kind: SendActivity
+      id: sendActivity_resetConfirm
+      activity:
+        text: "He reiniciado la conversación. Todas las variables de sesión han sido borradas. ¿En qué puedo ayudarte ahora?"
+    - kind: ClearVariables
+      id: clearVariables_all

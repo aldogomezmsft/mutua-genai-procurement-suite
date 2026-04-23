@@ -1,0 +1,18 @@
+displayName: Orquestador Compras
+schemaName: cr278_orquestadorCompras
+accessControlPolicy: GroupMembership
+authenticationMode: Integrated
+authenticationTrigger: Always
+configuration:
+  botSpeechSettings:
+    isDomainLanguageModelEnabled: false
+  gPTSettings:
+    defaultSchemaName: cr278_orquestadorCompras.gpt.default
+  aISettings:
+    useModelKnowledge: true
+    isFileAnalysisEnabled: true
+    isSemanticSearchEnabled: true
+    optInUseLatestModels: false
+    GenerativeActionsEnabled: true
+template: websiteqna-1.0.0
+language: 1034

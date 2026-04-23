@@ -1,0 +1,20 @@
+kind: AdaptiveDialog
+modelDescription: Reinicia la conversación descartando el contexto actual cuando el usuario lo solicita.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ResetConversation
+  actions:
+    - kind: SendActivity
+      id: sendActivity_reset
+      activity:
+        text:
+          - "He reiniciado la conversación. Toda la información recopilada anteriormente se ha descartado.\n\n¿Quieres empezar un nuevo informe de adjudicación?"
+    - kind: ResetConversation
+      id: resetConversation
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Reset Conversation
+  description: Reinicio de la conversación.
+schemaName: cr278_informeAdjudicacion

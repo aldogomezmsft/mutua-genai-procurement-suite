@@ -1,0 +1,18 @@
+mcs.metadata:
+  componentName: Multiple Topics Matched
+  description: Gestión cuando se detectan múltiples intenciones posibles.
+
+kind: AdaptiveDialog
+modelDescription: Permite al usuario desambiguar cuando se detectan varias intenciones posibles.
+schemaName: cr278_evaluadorPropuestas
+
+triggers:
+  - kind: OnMultipleTopicsMatched
+    id: multipleTopicsTrigger
+    actions:
+      - kind: SendActivity
+        id: disambiguationMessage
+        activity:
+          text: "He detectado que tu solicitud podría referirse a varias acciones. ¿Cuál de estas opciones se ajusta mejor a lo que necesitas?"
+      - kind: DisplayTopicOptions
+        id: showOptions

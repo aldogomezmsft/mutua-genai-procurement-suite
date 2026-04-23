@@ -1,0 +1,13 @@
+kind: AdaptiveDialog
+modelDescription: Busca y resume contenido de las fuentes de conocimiento configuradas para responder preguntas sobre licitaciones.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Search
+  actions:
+    - kind: SearchAndSummarizeContent
+      id: searchAndSummarize
+      userMessage: =System.Activity.Text
+      moderationLevel: Medium
+      additionalInstructions: "Responde siempre en español. Si la información proviene de plantillas de licitación de Mutua Madrileña, indica la fuente. Enfoca las respuestas en el contexto de pliegos y bases de licitación."
+schemaName: cr278_rfpFactory

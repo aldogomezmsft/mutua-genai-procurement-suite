@@ -1,0 +1,38 @@
+kind: AdaptiveDialog
+modelDescription: Maneja el final de la conversación con encuesta de satisfacción.
+autoEndConversation: true
+defaultLocale: es-es
+beginDialog:
+  kind: OnEndOfConversation
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendActivity_survey
+      activity:
+        text: "Antes de irte, ¿podrías valorar tu experiencia con el asistente de Compras?"
+    - kind: Question
+      id: question_satisfaction
+      interruptionPolicy:
+        allowInterruption: true
+      variable: Topic.SatisfactionRating
+      prompt: "En una escala del 1 al 5, ¿cómo valorarías la ayuda recibida? (1 = Muy mala, 5 = Excelente)"
+      entity:
+        kind: EPrebuiltEntities
+        entityType: Number
+      validationActions:
+        - kind: ConditionGroup
+          id: conditionGroup_validateRating
+          conditions:
+            - id: condition_validRange
+              condition: =or(Topic.SatisfactionRating < 1, Topic.SatisfactionRating > 5)
+              actions:
+                - kind: SendActivity
+                  id: sendActivity_invalidRating
+                  activity:
+                    text: "Por favor, introduce un número entre 1 y 5."
+    - kind: SendActivity
+      id: sendActivity_thanks
+      activity:
+        text: "¡Gracias por tu valoración! Tu feedback nos ayuda a mejorar. Si necesitas algo más, no dudes en volver. ¡Hasta pronto! 👋"
+    - kind: EndConversation
+      id: endConversation_main

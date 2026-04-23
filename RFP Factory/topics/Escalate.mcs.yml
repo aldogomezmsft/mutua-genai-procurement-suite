@@ -1,0 +1,23 @@
+kind: AdaptiveDialog
+modelDescription: Escalado a la Dirección de Compras cuando el agente no puede resolver la solicitud.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: Escalate
+  triggerQueries:
+    - hablar con una persona
+    - agente humano
+    - necesito ayuda humana
+    - escalar
+    - contactar con compras
+    - dirección de compras
+  actions:
+    - kind: SendActivity
+      id: sendEscalateMessage
+      activity:
+        text: "Entiendo que necesitas asistencia personalizada. Voy a conectarte con la **Dirección de Compras** de Mutua Madrileña.\n\nTambién puedes contactar directamente a través de:\n📧 **licitaciones.ia@mutua.es**\n\nUn especialista en contratación te atenderá lo antes posible."
+    - kind: HandoffToAgent
+      id: handoff
+      context:
+        summary: "El usuario necesita asistencia personalizada para un proceso de licitación y ha solicitado hablar con la Dirección de Compras."
+schemaName: cr278_rfpFactory

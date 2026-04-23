@@ -1,0 +1,17 @@
+kind: AdaptiveDialog
+modelDescription: Respuesta cuando no se reconoce la intención del usuario.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: -1
+triggers:
+  - kind: OnUnknownIntent
+    id: main
+    actions:
+      - kind: SendActivity
+        id: sendActivity_fallback
+        activity:
+          text:
+            - "No he entendido bien tu consulta. Puedo ayudarte con:\n\n- 📊 Definir KPIs del piloto\n- 📈 Métricas de adopción y valor\n- 📋 Informes de progreso\n- 🚀 Evaluación de escalado\n\n¿Podrías reformular tu pregunta?"
+            - "Disculpa, no he podido interpretar tu solicitud. ¿Podrías ser más específico? Estoy especializado en seguimiento del piloto de IA Generativa, métricas de adopción, KPIs de valor e informes de progreso."
+inputType: text
+schemaName: cr278_pilotoValorTracker

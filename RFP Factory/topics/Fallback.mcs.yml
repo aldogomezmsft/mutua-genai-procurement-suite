@@ -1,0 +1,32 @@
+kind: AdaptiveDialog
+modelDescription: Respuesta cuando no se reconoce la intención del usuario.
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: SetVariable
+      id: setFallbackCounter
+      variable: Topic.FallbackCount
+      value: =if(isNullOrEmpty(Topic.FallbackCount), 1, Topic.FallbackCount + 1)
+    - kind: ConditionGroup
+      id: checkFallbackCount
+      conditions:
+        - id: firstFallback
+          condition: =Topic.FallbackCount <= 2
+          actions:
+            - kind: SendActivity
+              id: sendFirstFallback
+              activity:
+                text: "No estoy seguro de haber entendido tu solicitud. Soy especialista en la creación de pliegos y bases de licitación. ¿Podrías reformular tu pregunta? Por ejemplo:\n\n- \"Crear un nuevo pliego de licitación\"\n- \"Definir requisitos técnicos\"\n- \"Proponer criterios de evaluación\""
+        - id: secondFallback
+          condition: =Topic.FallbackCount > 2
+          actions:
+            - kind: SendActivity
+              id: sendEscalateFallback
+              activity:
+                text: "Parece que no consigo entender lo que necesitas. Te recomiendo contactar directamente con la Dirección de Compras en licitaciones.ia@mutua.es para asistencia personalizada."
+            - kind: SetVariable
+              id: resetFallbackCounter
+              variable: Topic.FallbackCount
+              value: 0
+schemaName: cr278_rfpFactory

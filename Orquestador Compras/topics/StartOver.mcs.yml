@@ -1,0 +1,41 @@
+kind: AdaptiveDialog
+modelDescription: Permite al usuario empezar de nuevo la conversación.
+autoEndConversation: false
+defaultLocale: es-es
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - Empezar de nuevo
+      - Reiniciar
+      - Volver a empezar
+      - Quiero empezar otra vez
+      - Desde el principio
+      - Start over
+  actions:
+    - kind: Question
+      id: question_confirmStartOver
+      interruptionPolicy:
+        allowInterruption: false
+      variable: Topic.ConfirmStartOver
+      prompt: "¿Estás seguro/a de que quieres empezar de nuevo? Se perderá el contexto de la conversación actual."
+      entity:
+        kind: EPrebuiltEntities
+        entityType: BooleanPrebuiltEntity
+    - kind: ConditionGroup
+      id: conditionGroup_startOver
+      conditions:
+        - id: condition_confirmed
+          condition: =Topic.ConfirmStartOver
+          actions:
+            - kind: ClearVariables
+              id: clearVariables_startOver
+            - kind: BeginDialog
+              id: beginDialog_restart
+              dialog: cr278_orquestadorCompras.topic.ConversationStart
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_cancelled
+          activity:
+            text: "De acuerdo, continuamos donde estábamos. ¿En qué más puedo ayudarte?"

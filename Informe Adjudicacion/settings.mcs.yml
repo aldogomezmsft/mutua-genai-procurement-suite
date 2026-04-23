@@ -1,0 +1,14 @@
+mcs.metadata:
+  componentName: Settings
+  description: Configuración del agente Informe de Adjudicación.
+kind: ComponentSettings
+schemaName: cr278_informeAdjudicacion
+language: 1034
+aiSettings:
+  allowAIResponse: true
+  enableGenerativeAnswers: true
+  enableGenerativeActions: true
+  enableCodeInterpreter: true
+  enableDynamicChaining: true
+  knowledgeModeration: true
+  disableOrchestrator: false

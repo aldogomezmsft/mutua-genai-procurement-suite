@@ -1,0 +1,27 @@
+mcs.metadata:
+  componentName: cr278_guiaPoliticaYQaCompras.topic.ResetConversation
+  description: Restablece las variables de la conversación a su estado inicial.
+
+kind: AdaptiveDialog
+modelDescription: Restablece todas las variables de la conversación para comenzar de cero sin perder el contexto del agente.
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: ResetConversation
+  triggerQueries:
+    - Resetear conversación
+    - Borrar contexto
+    - Limpiar conversación
+    - Reset
+    - Empezar limpio
+
+  actions:
+    - kind: SendActivity
+      id: sendResetConfirmation
+      activity:
+        text: "He restablecido la conversación. Todas las variables han sido reiniciadas. ¿En qué puedo ayudarte ahora?"
+
+    - kind: ClearVariables
+      id: clearVars
+      scope: Global

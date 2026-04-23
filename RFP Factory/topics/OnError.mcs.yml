@@ -1,0 +1,31 @@
+kind: AdaptiveDialog
+modelDescription: Manejo de errores con telemetría para el agente RFP Factory.
+beginDialog:
+  kind: OnError
+  id: main
+  actions:
+    - kind: SetVariable
+      id: setErrorTimestamp
+      variable: Topic.ErrorTimestamp
+      value: =utcNow()
+    - kind: SetVariable
+      id: setErrorCode
+      variable: Topic.ErrorCode
+      value: =System.Error.Code
+    - kind: SetVariable
+      id: setErrorMessage
+      variable: Topic.ErrorMessage
+      value: =System.Error.Message
+    - kind: SendActivity
+      id: sendErrorMessage
+      activity:
+        text: "Lo siento, ha ocurrido un error inesperado al procesar tu solicitud. 😔\n\nPor favor, intenta de nuevo en unos momentos. Si el problema persiste, contacta con la Dirección de Compras en **licitaciones.ia@mutua.es**.\n\n_Referencia del error: {Topic.ErrorCode} - {Topic.ErrorTimestamp}_"
+    - kind: TraceActivity
+      id: logError
+      name: RFPFactoryError
+      value:
+        errorCode: =Topic.ErrorCode
+        errorMessage: =Topic.ErrorMessage
+        timestamp: =Topic.ErrorTimestamp
+        conversationId: =System.Conversation.Id
+schemaName: cr278_rfpFactory

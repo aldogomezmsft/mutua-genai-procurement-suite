@@ -1,0 +1,197 @@
+kind: AdaptiveDialog
+modelDescription: Topic personalizado para generar informes de progreso del piloto adaptados a la audiencia y período seleccionado.
+autoEndConversation: false
+defaultResultProperty: Topic.SendActivity
+priority: 1
+triggers:
+  - kind: OnRecognizedIntent
+    id: main
+    intent: InformeProgreso
+    triggerQueries:
+      - informe progreso
+      - reporte piloto
+      - estado piloto
+      - informe comité
+      - dashboard métricas
+      - resumen ejecutivo
+      - informe de seguimiento
+      - report del piloto
+      - generar informe
+      - estado del piloto
+    actions:
+      - kind: SendActivity
+        id: sendActivity_intro
+        activity:
+          text:
+            - "📋 **Generador de Informes de Progreso**\n\nVoy a ayudarte a crear un informe estructurado del piloto. Necesito algunos datos para personalizarlo."
+
+      - kind: Question
+        id: question_audiencia
+        interruptionPolicy:
+          allowInterruption: true
+        variable: Topic.Audiencia
+        prompt: "¿Para qué audiencia es el informe?"
+        entity:
+          kind: EmbeddedChoice
+          choices:
+            - value: comite_direccion
+              synonyms:
+                - Comité de Dirección
+                - comité
+                - dirección
+                - C-level
+                - directivos
+            - value: equipo_tecnico
+              synonyms:
+                - Equipo técnico
+                - técnico
+                - desarrollo
+                - ingeniería
+                - IT
+            - value: steering_committee
+              synonyms:
+                - Steering Committee del proyecto
+                - steering
+                - steering committee
+                - comité de proyecto
+            - value: general
+              synonyms:
+                - Informe general
+                - general
+                - todos
+                - completo
+
+      - kind: Question
+        id: question_periodo
+        interruptionPolicy:
+          allowInterruption: true
+        variable: Topic.Periodo
+        prompt: "¿Qué período cubre el informe? (ej: 'último mes', 'Q2 2026', 'semana 15-19 enero')"
+        entity:
+          kind: FreeText
+
+      - kind: Question
+        id: question_datos
+        interruptionPolicy:
+          allowInterruption: true
+        variable: Topic.DatosMetricas
+        prompt: "¿Tienes datos de métricas para incluir? Puedes pegarlos aquí o escribir 'no tengo datos' para que genere una plantilla con métricas de ejemplo."
+        entity:
+          kind: FreeText
+
+      - kind: ConditionGroup
+        id: conditionGroup_audiencia
+        conditions:
+          - id: condition_comite
+            condition: =Topic.Audiencia = "comite_direccion"
+            actions:
+              - kind: SetVariable
+                id: setVar_audienciaDesc
+                variable: Topic.AudienciaDesc
+                value: "Comité de Dirección"
+              - kind: SetVariable
+                id: setVar_audienciaTono
+                variable: Topic.AudienciaTono
+                value: "ejecutivo, orientado a decisiones estratégicas y ROI"
+          - id: condition_tecnico
+            condition: =Topic.Audiencia = "equipo_tecnico"
+            actions:
+              - kind: SetVariable
+                id: setVar_audienciaDesc2
+                variable: Topic.AudienciaDesc
+                value: "Equipo Técnico"
+              - kind: SetVariable
+                id: setVar_audienciaTono2
+                variable: Topic.AudienciaTono
+                value: "técnico detallado, con métricas de rendimiento y tendencias"
+          - id: condition_steering
+            condition: =Topic.Audiencia = "steering_committee"
+            actions:
+              - kind: SetVariable
+                id: setVar_audienciaDesc3
+                variable: Topic.AudienciaDesc
+                value: "Steering Committee"
+              - kind: SetVariable
+                id: setVar_audienciaTono3
+                variable: Topic.AudienciaTono
+                value: "estado general con semáforos, riesgos y recomendaciones de acción"
+          - id: condition_general
+            condition: =Topic.Audiencia = "general"
+            actions:
+              - kind: SetVariable
+                id: setVar_audienciaDesc4
+                variable: Topic.AudienciaDesc
+                value: "General"
+              - kind: SetVariable
+                id: setVar_audienciaTono4
+                variable: Topic.AudienciaTono
+                value: "equilibrado entre ejecutivo y técnico"
+
+      - kind: ConditionGroup
+        id: conditionGroup_datos
+        conditions:
+          - id: condition_sinDatos
+            condition: =contains(toLower(Topic.DatosMetricas), "no tengo") || contains(toLower(Topic.DatosMetricas), "no dispongo") || contains(toLower(Topic.DatosMetricas), "sin datos") || length(Topic.DatosMetricas) < 15
+            actions:
+              - kind: SendActivity
+                id: sendActivity_sinDatos
+                activity:
+                  text:
+                    - "⚠️ **Nota:** No se han proporcionado datos reales de métricas. El informe se generará como **plantilla** con valores de ejemplo marcados como [EJEMPLO]. Sustituye estos valores por datos reales antes de presentar el informe."
+
+              - kind: SendActivity
+                id: sendActivity_plantilla
+                activity:
+                  text:
+                    - "---\n\n# 📋 INFORME DE PROGRESO DEL PILOTO DE IA GENERATIVA\n**Audiencia:** {Topic.AudienciaDesc} | **Período:** {Topic.Periodo} | **Fecha:** {Today()}\n\n---\n\n## 1. Resumen Ejecutivo\n\nEl piloto de IA Generativa para el área de Compras de Mutua Madrileña se encuentra en fase de ejecución durante el período {Topic.Periodo}. [COMPLETAR: Estado general del piloto, principales logros y puntos de atención].\n\nLas métricas de adopción muestran [COMPLETAR: tendencia general]. La satisfacción de los usuarios se sitúa en [EJEMPLO: 4.2/5], y el ahorro de tiempo estimado es de [EJEMPLO: 2.5 horas/semana/usuario].\n\n---\n\n## 2. Dashboard de KPIs\n\n### Adopción\n| KPI | Objetivo | Actual | Estado | Tendencia |\n|-----|----------|--------|--------|-----------|\n| Usuarios activos | ≥70% grupo | [EJEMPLO: 65%] | 🟡 | ↑ |\n| Frecuencia uso | ≥3 sesiones/sem | [EJEMPLO: 2.8] | 🟡 | ↑ |\n| CSAT | ≥4.0/5 | [EJEMPLO: 4.2] | 🟢 | → |\n| Tasa adopción features | ≥50% | [EJEMPLO: 55%] | 🟢 | ↑ |\n\n### Valor de Negocio\n| KPI | Objetivo | Actual | Estado | Tendencia |\n|-----|----------|--------|--------|-----------|\n| Ahorro tiempo | ≥2h/sem/usuario | [EJEMPLO: 2.5h] | 🟢 | ↑ |\n| Mejora calidad | ≥15% menos errores | [EJEMPLO: 12%] | 🟡 | ↑ |\n| Productividad | ≥10% incremento | [EJEMPLO: 8%] | 🟡 | → |\n\n### Técnicos\n| KPI | Objetivo | Actual | Estado | Tendencia |\n|-----|----------|--------|--------|-----------|\n| Latencia p95 | <3s | [EJEMPLO: 2.1s] | 🟢 | → |\n| Precisión | ≥90% | [EJEMPLO: 88%] | 🟡 | ↑ |\n| Disponibilidad | ≥99.5% | [EJEMPLO: 99.7%] | 🟢 | → |\n| Coste/interacción | <€0.15 | [EJEMPLO: €0.12] | 🟢 | ↓ |\n\n### Gobierno\n| KPI | Objetivo | Actual | Estado | Tendencia |\n|-----|----------|--------|--------|-----------|\n| Incidentes críticos | 0 | [EJEMPLO: 0] | 🟢 | → |\n| Eventos protección datos | 0 | [EJEMPLO: 0] | 🟢 | → |\n| Completitud auditoría | 100% | [EJEMPLO: 95%] | 🟡 | ↑ |\n\n---\n\n## 3. Highlights y Logros 🏆\n- [COMPLETAR: Logro principal 1]\n- [COMPLETAR: Logro principal 2]\n- [COMPLETAR: Logro principal 3]\n\n---\n\n## 4. Riesgos y Blockers ⚠️\n| Riesgo | Impacto | Probabilidad | Mitigación |\n|--------|---------|--------------|------------|\n| [COMPLETAR] | Alto/Medio/Bajo | Alta/Media/Baja | [Acción] |\n| [COMPLETAR] | Alto/Medio/Bajo | Alta/Media/Baja | [Acción] |\n\n---\n\n## 5. Recomendaciones 💡\n1. [COMPLETAR: Recomendación prioritaria 1]\n2. [COMPLETAR: Recomendación prioritaria 2]\n3. [COMPLETAR: Recomendación prioritaria 3]\n\n---\n\n## 6. Próximos Pasos 📅\n| Acción | Responsable | Fecha |\n|--------|-------------|-------|\n| [COMPLETAR] | [Nombre] | [Fecha] |\n| [COMPLETAR] | [Nombre] | [Fecha] |\n| [COMPLETAR] | [Nombre] | [Fecha] |"
+
+          - id: condition_conDatos
+            condition: =length(Topic.DatosMetricas) >= 15
+            actions:
+              - kind: SendActivity
+                id: sendActivity_conDatos
+                activity:
+                  text:
+                    - "✅ He recibido los datos de métricas. Generando el informe para **{Topic.AudienciaDesc}** con tono {Topic.AudienciaTono}.\n\nPeríodo: **{Topic.Periodo}**"
+
+              - kind: GenerateContent
+                id: generateContent_informe
+                variable: Topic.InformeGenerado
+                prompt: |
+                  Genera un informe de progreso del piloto de IA Generativa de Mutua Madrileña con la siguiente estructura:
+
+                  1. **Resumen Ejecutivo** (2-3 párrafos)
+                  2. **Dashboard de KPIs** (tablas con estado semáforo 🟢🟡🔴 y tendencia ↑→↓)
+                     - Categorías: Adopción, Valor de Negocio, Técnicos, Gobierno
+                  3. **Highlights y Logros**
+                  4. **Riesgos y Blockers** (tabla con Impacto, Probabilidad, Mitigación)
+                  5. **Recomendaciones** (priorizadas)
+                  6. **Próximos Pasos** (con responsable y fecha)
+
+                  Audiencia: {Topic.AudienciaDesc}
+                  Tono: {Topic.AudienciaTono}
+                  Período: {Topic.Periodo}
+
+                  Datos proporcionados por el usuario:
+                  {Topic.DatosMetricas}
+
+                  IMPORTANTE:
+                  - Distingue claramente entre datos reales proporcionados y estimaciones.
+                  - No inventes datos. Si falta información, marca como [PENDIENTE].
+                  - Usa el formato de tabla con semáforos para el dashboard.
+                  - Adapta el nivel de detalle a la audiencia.
+                moderationLevel: Medium
+
+              - kind: SendActivity
+                id: sendActivity_informeGenerado
+                activity:
+                  text:
+                    - "{Topic.InformeGenerado}"
+
+      - kind: SendActivity
+        id: sendActivity_cierre
+        activity:
+          text:
+            - "---\n\n¿Necesitas que ajuste algo del informe? Puedo:\n- 📝 Cambiar el nivel de detalle o la audiencia\n- 📊 Añadir o modificar KPIs específicos\n- 🔍 Profundizar en alguna sección\n- 📤 Preparar una versión para presentación"
+inputType: text
+schemaName: cr278_pilotoValorTracker

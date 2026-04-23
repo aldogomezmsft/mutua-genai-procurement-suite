@@ -1,0 +1,191 @@
+kind: AdaptiveDialog
+modelDescription: Topic principal para generar informes de adjudicación. Identifica el tipo de procedimiento y recopila la información necesaria para generar el informe estandarizado.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: GenerarInforme
+  triggerQueries:
+    - generar informe
+    - informe adjudicación
+    - cerrar evaluación
+    - documento adjudicación
+    - informe final
+    - crear informe de adjudicación
+    - preparar informe
+    - generar documento de adjudicación
+  actions:
+    - kind: SendActivity
+      id: sendActivity_intro
+      activity:
+        text:
+          - "Vamos a generar el informe de adjudicación. Necesito recopilar algunos datos clave."
+
+    # Paso 1: Tipo de adjudicación
+    - kind: Question
+      id: question_tipoAdjudicacion
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.tipoAdjudicacion
+      prompt: "¿Qué tipo de procedimiento de adjudicación se ha seguido?"
+      kind: ChoiceInput
+      choices:
+        - value: Licitación competitiva
+        - value: Adjudicación directa
+        - value: Procedimiento negociado
+
+    # Paso 2: Si es adjudicación directa, redirigir a EntrevistaGuiada
+    - kind: ConditionGroup
+      id: conditionGroup_tipo
+      conditions:
+        - id: condition_directa
+          condition: =init.tipoAdjudicacion == "Adjudicación directa"
+          actions:
+            - kind: SendActivity
+              id: sendActivity_redirectDirecta
+              activity:
+                text:
+                  - "Para una adjudicación directa, necesito hacerte una serie de preguntas específicas para justificar adecuadamente la decisión."
+            - kind: GotoTopic
+              id: gotoEntrevistaGuiada
+              topicName: EntrevistaGuiada
+
+    # Paso 3: Referencia del expediente
+    - kind: Question
+      id: question_referenciaExpediente
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.referenciaExpediente
+      prompt: "¿Cuál es la referencia del expediente de contratación?"
+      kind: TextInput
+      validations:
+        - condition: =length(init.referenciaExpediente) > 0
+          message: "Por favor, indica la referencia del expediente."
+
+    # Paso 4: Área solicitante
+    - kind: Question
+      id: question_areaSolicitante
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.areaSolicitante
+      prompt: "¿Cuál es el área solicitante de la contratación?"
+      kind: TextInput
+
+    # Paso 5: Objeto de la contratación
+    - kind: Question
+      id: question_objetoContratacion
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.objetoContratacion
+      prompt: "Describe brevemente el objeto y alcance de la contratación."
+      kind: TextInput
+
+    # Paso 6: Proveedor adjudicatario
+    - kind: Question
+      id: question_proveedorGanador
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.proveedorGanador
+      prompt: "¿Cuál es el proveedor adjudicatario (ganador)?"
+      kind: TextInput
+
+    # Paso 7: Proveedores participantes
+    - kind: Question
+      id: question_proveedoresParticipantes
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.proveedoresParticipantes
+      prompt: "¿Qué proveedores participaron en el proceso? (indica todos los que presentaron oferta, separados por comas)"
+      kind: TextInput
+
+    # Paso 8: Referencia del scorecard (solo competitiva/negociado)
+    - kind: Question
+      id: question_scorecard
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.referenciaScorecard
+      prompt: "¿Dispones de la referencia del scorecard de evaluación o los resultados de la evaluación técnica y económica? Por favor, compártelos."
+      kind: TextInput
+
+    # Paso 9: Importe adjudicado
+    - kind: Question
+      id: question_importeAdjudicado
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.importeAdjudicado
+      prompt: "¿Cuál es el importe total adjudicado (€)?"
+      kind: TextInput
+
+    # Paso 10: Plazo contractual
+    - kind: Question
+      id: question_plazoContractual
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.plazoContractual
+      prompt: "¿Cuál es el plazo del contrato? (duración y fechas si las conoces)"
+      kind: TextInput
+
+    # Paso 11: Condiciones especiales
+    - kind: Question
+      id: question_condicionesEspeciales
+      interruptionPolicy:
+        allowInterruption: true
+      variable: init.condicionesEspeciales
+      prompt: "¿Hay condiciones contractuales especiales, SLAs o penalizaciones que deban incluirse en el informe? (si no hay, escribe 'No')"
+      kind: TextInput
+
+    # Paso 12: Generar informe
+    - kind: SendActivity
+      id: sendActivity_generando
+      activity:
+        text:
+          - "Perfecto, tengo toda la información necesaria. Generando el informe de adjudicación..."
+
+    - kind: InvokeGenerativeModel
+      id: generateReport
+      prompt: |
+        Genera un informe de adjudicación profesional y completo con la siguiente información:
+
+        - Tipo de procedimiento: {init.tipoAdjudicacion}
+        - Referencia del expediente: {init.referenciaExpediente}
+        - Área solicitante: {init.areaSolicitante}
+        - Objeto de la contratación: {init.objetoContratacion}
+        - Proveedor adjudicatario: {init.proveedorGanador}
+        - Proveedores participantes: {init.proveedoresParticipantes}
+        - Resultados de evaluación / Scorecard: {init.referenciaScorecard}
+        - Importe adjudicado: {init.importeAdjudicado}
+        - Plazo contractual: {init.plazoContractual}
+        - Condiciones especiales: {init.condicionesEspeciales}
+        - Fecha del informe: {Today()}
+
+        El informe debe seguir esta estructura:
+        1. RESUMEN EJECUTIVO
+        2. DATOS DEL EXPEDIENTE
+        3. OBJETO Y ALCANCE DE LA CONTRATACIÓN
+        4. PROCEDIMIENTO SEGUIDO
+        5. PROVEEDORES PARTICIPANTES
+        6. RESUMEN DE LA EVALUACIÓN (técnica y económica, con tabla comparativa)
+        7. RESULTADO Y JUSTIFICACIÓN DE LA ADJUDICACIÓN
+        8. CONDICIONES CONTRACTUALES
+        9. ANEXOS (listado de documentos adjuntos)
+        10. FIRMAS Y APROBACIONES
+
+        Usa formato profesional corporativo. Si algún dato no está disponible, márcalo como [PENDIENTE].
+      variable: init.informeGenerado
+
+    - kind: SendActivity
+      id: sendActivity_informe
+      activity:
+        text:
+          - "{init.informeGenerado}"
+
+    - kind: SendActivity
+      id: sendActivity_siguientesPasos
+      activity:
+        text:
+          - "📋 **Siguientes pasos:**\n1. Revisa el informe y verifica que todos los datos son correctos\n2. Completa los campos marcados como [PENDIENTE]\n3. Adjunta los anexos referenciados\n4. Envía a aprobación según el flujo corporativo\n\n¿Necesitas modificar alguna sección del informe?"
+inputType: {}
+outputType: {}
+mcs.metadata:
+  componentName: Generar Informe
+  description: Topic principal para la generación de informes de adjudicación competitiva y negociada.
+schemaName: cr278_informeAdjudicacion
